@@ -51,9 +51,19 @@ describe("MarkdownEditor", () => {
     const user = userEvent.setup();
     render(<Harness initial="**Crash** on boot" />);
 
-    await user.click(screen.getByRole("tab", { name: "Preview" }));
+    await user.click(screen.getByRole("radio", { name: "Preview" }));
 
     expect(screen.getByText("Crash").tagName).toBe("STRONG");
     expect(screen.queryByRole("toolbar")).toBeNull();
+  });
+
+  it("keeps a mode selected when the active toggle is clicked again", async () => {
+    const user = userEvent.setup();
+    render(<Harness initial="notes" />);
+
+    await user.click(screen.getByRole("radio", { name: "Write" }));
+
+    expect(screen.getByRole("radio", { name: "Write" })).toBeChecked();
+    expect(screen.getByRole("textbox")).toHaveValue("notes");
   });
 });

@@ -6,7 +6,7 @@ import {
   type RefObject,
 } from "react";
 
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 import { Markdown } from "./Markdown";
 import {
@@ -61,20 +61,25 @@ export function MarkdownEditor(props: MarkdownEditorProps) {
     if (typeof inputRef === "function") inputRef(element);
   };
   return (
-    <Tabs
-      value={mode}
-      onValueChange={setMode}
+    <div
       className="gap-0 overflow-hidden rounded-md border bg-transparent shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 data-[invalid=true]:border-destructive dark:bg-input/30"
       data-invalid={isInvalid}
     >
       <div className="flex items-center justify-between gap-2 border-b px-1.5 py-1">
-        <TabsList variant="line" className="h-7!">
-          <TabsTrigger value="write">Write</TabsTrigger>
-          <TabsTrigger value="preview">Preview</TabsTrigger>
-        </TabsList>
+        <ToggleGroup
+          type="single"
+          size="sm"
+          aria-label="Editor mode"
+          value={mode}
+          // A single toggle group clears on re-click; keep one mode selected.
+          onValueChange={(next) => next && setMode(next)}
+        >
+          <ToggleGroupItem value="write">Write</ToggleGroupItem>
+          <ToggleGroupItem value="preview">Preview</ToggleGroupItem>
+        </ToggleGroup>
         {mode === "write" ? <MarkdownToolbar onCommand={run} /> : null}
       </div>
-      <TabsContent value="write">
+      {mode === "write" ? (
         <textarea
           ref={setRefs}
           id={id}
@@ -87,14 +92,15 @@ export function MarkdownEditor(props: MarkdownEditorProps) {
           className="block min-h-28 w-full resize-y bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground"
           placeholder="Markdown supported: **bold**, _italic_, `code`, lists, and links"
         />
-      </TabsContent>
-      <TabsContent value="preview" className="min-h-28 px-3 py-2">
-        {value.trim() ? (
-          <Markdown>{value}</Markdown>
-        ) : (
-          <p className="text-sm text-muted-foreground">Nothing to preview.</p>
-        )}
-      </TabsContent>
-    </Tabs>
+      ) : (
+        <div className="min-h-28 px-3 py-2">
+          {value.trim() ? (
+            <Markdown>{value}</Markdown>
+          ) : (
+            <p className="text-sm text-muted-foreground">Nothing to preview.</p>
+          )}
+        </div>
+      )}
+    </div>
   );
 }
