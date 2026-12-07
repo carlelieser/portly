@@ -24,7 +24,7 @@ export function Hero() {
         speed={reduceMotion ? 0 : 1}
         interactive
         aria-hidden="true"
-        className="absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,white,transparent_75%)]"
+        className="absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,white,transparent_75%)] opacity-70"
       />
       <div className="relative rounded-full border bg-background/60 px-4 py-1 text-sm backdrop-blur">
         <AnimatedShinyText>
