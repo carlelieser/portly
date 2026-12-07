@@ -57,6 +57,17 @@ export class LocalSigner implements Signer {
     return finalizeEvent(event, await this.key());
   }
 
+  exportSecretKey(): Promise<Uint8Array | null> {
+    return this.keyStore.load();
+  }
+
+  /** Switches to another key; the old one is gone unless backed up. */
+  async replaceKey(secretKey: Uint8Array): Promise<void> {
+    await this.keyStore.save(secretKey);
+    this.secretKey = Promise.resolve(secretKey);
+    this.notify();
+  }
+
   private key(): Promise<Uint8Array> {
     this.secretKey ??= this.loadOrCreate().catch((error: unknown) => {
       this.secretKey = null;
@@ -70,7 +81,11 @@ export class LocalSigner implements Signer {
     if (existing) return existing;
     const created = generateSecretKey();
     await this.keyStore.save(created);
-    this.listeners.forEach((listener) => listener());
+    this.notify();
     return created;
+  }
+
+  private notify(): void {
+    this.listeners.forEach((listener) => listener());
   }
 }
