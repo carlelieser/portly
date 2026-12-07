@@ -40,23 +40,23 @@ remove the site or its data.
 
 ## 3. Stack
 
-| Concern | Choice | Reason |
-|---|---|---|
-| Build | Vite + TypeScript | Static output, fast, typed schema |
-| UI | React 19 | Required by shadcn/ui and Magic UI |
-| Styling | Tailwind CSS v4 (`@tailwindcss/vite`) | Used by shadcn/ui; design tokens as CSS variables |
-| Components | shadcn/ui | Accessible primitives (Radix) copied into `src/components/ui`, owned by the repo |
-| Effects | Magic UI (`@magicui/*` via the shadcn CLI) | Animated components for the landing page and key moments |
-| Icons | `lucide-react` | Default shadcn icon set |
-| Fonts | Geist Sans + Geist Mono via `@fontsource` | Bundled locally; no runtime CDN requests |
-| Routing | React Router (hash router) | Works under any IPFS/Arweave gateway path |
-| Forms | `react-hook-form` + `zod` (shadcn `form`) | One schema drives validation and error messages |
-| Nostr | `nostr-tools` | Signing, verification, relay pool, NIP helpers |
-| Validation | `zod` | One schema shared by the form, parser, and tests |
-| Local cache | IndexedDB (`idb`) | Offline reads, faster loads, fewer relay queries |
-| Tests | Vitest + Playwright | Unit tests for schema/state, E2E against a local relay |
-| Local relay | `nostr-rs-relay` or `strfry` in Docker | Deterministic dev and E2E data |
-| Format/lint | Prettier + ESLint | One formatter for every file |
+| Concern     | Choice                                     | Reason                                                                           |
+| ----------- | ------------------------------------------ | -------------------------------------------------------------------------------- |
+| Build       | Vite + TypeScript                          | Static output, fast, typed schema                                                |
+| UI          | React 19                                   | Required by shadcn/ui and Magic UI                                               |
+| Styling     | Tailwind CSS v4 (`@tailwindcss/vite`)      | Used by shadcn/ui; design tokens as CSS variables                                |
+| Components  | shadcn/ui                                  | Accessible primitives (Radix) copied into `src/components/ui`, owned by the repo |
+| Effects     | Magic UI (`@magicui/*` via the shadcn CLI) | Animated components for the landing page and key moments                         |
+| Icons       | `lucide-react`                             | Default shadcn icon set                                                          |
+| Fonts       | Geist Sans + Geist Mono via `@fontsource`  | Bundled locally; no runtime CDN requests                                         |
+| Routing     | React Router (hash router)                 | Works under any IPFS/Arweave gateway path                                        |
+| Forms       | `react-hook-form` + `zod` (shadcn `field`) | One schema drives validation and error messages                                  |
+| Nostr       | `nostr-tools`                              | Signing, verification, relay pool, NIP helpers                                   |
+| Validation  | `zod`                                      | One schema shared by the form, parser, and tests                                 |
+| Local cache | IndexedDB (`idb`)                          | Offline reads, faster loads, fewer relay queries                                 |
+| Tests       | Vitest + Playwright                        | Unit tests for schema/state, E2E against a local relay                           |
+| Local relay | `nostr-rs-relay` in Docker (`pnpm relay`)  | Deterministic dev and E2E data                                                   |
+| Format/lint | Prettier + oxlint                          | One formatter for every file; oxlint ships with the Vite template                |
 
 ## 4. Data model
 
@@ -86,20 +86,20 @@ Tags hold the fields used to query and filter; `content` holds the free-form fie
 
 ### Fields
 
-| Field | Type | Rules |
-|---|---|---|
-| `game` | string | Plain-text title, 1–120 chars |
-| `platform` | enum | Target platform: `pc-windows`, `pc-linux`, `macos`, `android`, `ios`, `web`, `switch`, `wii-u`, `wii`, `3ds`, `ps-vita`, `psp`, `dreamcast`, `other`. New platforms are added in app releases |
-| `platformName` | string? | Required when `platform` is `other`, 1–40 chars; shown as-is and slugged into the `d` tag |
-| `project` | string | Project name, 1–80 chars |
-| `status` | enum | `planned`, `in-progress`, `playable`, `complete`, `abandoned` |
-| `title` | string | Report headline, 1–140 chars |
-| `link` | URL | `https` only; host must be on the allowlist (§6) |
-| `projectType` | enum | `decompilation`, `reimplementation`, `recompilation`, `source-port`, `engine` |
-| `requiresOriginalFiles` | `true` | Must be `true`; reports without it are rejected |
-| `issues` | string | Known issues, ≤ 2000 chars |
-| `version` | string? | Build, tag, or commit |
-| `notes` | string? | ≤ 2000 chars |
+| Field                   | Type    | Rules                                                                                                                                                                                         |
+| ----------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `game`                  | string  | Plain-text title, 1–120 chars                                                                                                                                                                 |
+| `platform`              | enum    | Target platform: `pc-windows`, `pc-linux`, `macos`, `android`, `ios`, `web`, `switch`, `wii-u`, `wii`, `3ds`, `ps-vita`, `psp`, `dreamcast`, `other`. New platforms are added in app releases |
+| `platformName`          | string? | Required when `platform` is `other`, 1–40 chars; shown as-is and slugged into the `d` tag                                                                                                     |
+| `project`               | string  | Project name, 1–80 chars                                                                                                                                                                      |
+| `status`                | enum    | `planned`, `in-progress`, `playable`, `complete`, `abandoned`                                                                                                                                 |
+| `title`                 | string  | Report headline, 1–140 chars                                                                                                                                                                  |
+| `link`                  | URL     | `https` only; host must be on the allowlist (§6)                                                                                                                                              |
+| `projectType`           | enum    | `decompilation`, `reimplementation`, `recompilation`, `source-port`, `engine`                                                                                                                 |
+| `requiresOriginalFiles` | `true`  | Must be `true`; reports without it are rejected                                                                                                                                               |
+| `issues`                | string  | Known issues, ≤ 2000 chars                                                                                                                                                                    |
+| `version`               | string? | Build, tag, or commit                                                                                                                                                                         |
+| `notes`                 | string? | ≤ 2000 chars                                                                                                                                                                                  |
 
 The schema is versioned with the `schema` tag. Clients ignore versions they don't understand.
 
@@ -175,14 +175,14 @@ The design system (tokens, app shell, component inventory, motion rules) is in
 [DESIGN.md](DESIGN.md). Every page's layout, sections, components, and states
 are in [PAGES.md](PAGES.md).
 
-| Route | Page | Contents |
-|---|---|---|
-| `#/` | Landing | Pitch, live stats, latest-report marquee, how it works, mirrors, guardrails |
-| `#/reports` | Reports | Feed of latest reports; filter by status, platform, project type; search by game |
-| `#/port/:id` | Port | Current status, agreement, link, issues, history timeline |
-| `#/submit` | Submit | Form with live preview; PoW progress; per-relay publish results |
-| `#/settings` | Settings | Identity, relays, curation lists, appearance |
-| `#/about` | About | Purpose, guardrails, FAQ, how to mirror, gateway list |
+| Route        | Page     | Contents                                                                         |
+| ------------ | -------- | -------------------------------------------------------------------------------- |
+| `#/`         | Landing  | Pitch, live stats, latest-report marquee, how it works, mirrors, guardrails      |
+| `#/reports`  | Reports  | Feed of latest reports; filter by status, platform, project type; search by game |
+| `#/port/:id` | Port     | Current status, agreement, link, issues, history timeline                        |
+| `#/submit`   | Submit   | Form with live preview; PoW progress; per-relay publish results                  |
+| `#/settings` | Settings | Identity, relays, curation lists, appearance                                     |
+| `#/about`    | About    | Purpose, guardrails, FAQ, how to mirror, gateway list                            |
 
 **Setup:** `npx shadcn@latest init -t vite`, then `npx shadcn@latest add <component>`
 for shadcn components and `npx shadcn@latest add @magicui/<component>` for Magic UI.
@@ -191,19 +191,19 @@ each one used here builds and runs under Vite.
 
 ## 12. Milestones
 
-| # | Milestone | Done when |
-|---|---|---|
-| M0 | Scaffold | Vite + React + TS app, Tailwind v4, shadcn/ui init, Magic UI components verified under Vite, lint/format/test setup, local relay in Docker, CI runs tests |
-| M1 | Design system | Theme tokens, fonts, status styles, app shell (header, nav, footer), routes with placeholder pages, light/dark themes |
-| M2 | Schema | Zod schema, event builder and parser, unit tests for valid and invalid reports |
-| M3 | Read | Reports feed from multiple relays with merge and dedup; IndexedDB cache; loading, empty, and error states |
-| M4 | Write | Key generation and NIP-07, PoW in a Web Worker, submit page with preview and per-relay results |
-| M5 | Port pages | Derived current status, agreement, history timeline |
-| M6 | Landing | Landing page with live stats, report marquee, how-it-works, mirrors, guardrails |
-| M7 | Moderation | Curation lists, mute/trust, rate limits, settings page |
-| M8 | Deploy | Deploy script for IPFS, Arweave, ENS, DNSLink; gateway-safe routing verified |
-| M9 | Archive | Daily Arweave export, archive fallback reads, re-seed script |
-| M10 | Hardening | Own relay, own gateway, `.onion` mirror, multisig for the ENS name |
+| #   | Milestone     | Done when                                                                                                                                                 |
+| --- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| M0  | Scaffold      | Vite + React + TS app, Tailwind v4, shadcn/ui init, Magic UI components verified under Vite, lint/format/test setup, local relay in Docker, CI runs tests |
+| M1  | Design system | Theme tokens, fonts, status styles, app shell (header, nav, footer), routes with placeholder pages, light/dark themes                                     |
+| M2  | Schema        | Zod schema, event builder and parser, unit tests for valid and invalid reports                                                                            |
+| M3  | Read          | Reports feed from multiple relays with merge and dedup; IndexedDB cache; loading, empty, and error states                                                 |
+| M4  | Write         | Key generation and NIP-07, PoW in a Web Worker, submit page with preview and per-relay results                                                            |
+| M5  | Port pages    | Derived current status, agreement, history timeline                                                                                                       |
+| M6  | Landing       | Landing page with live stats, report marquee, how-it-works, mirrors, guardrails                                                                           |
+| M7  | Moderation    | Curation lists, mute/trust, rate limits, settings page                                                                                                    |
+| M8  | Deploy        | Deploy script for IPFS, Arweave, ENS, DNSLink; gateway-safe routing verified                                                                              |
+| M9  | Archive       | Daily Arweave export, archive fallback reads, re-seed script                                                                                              |
+| M10 | Hardening     | Own relay, own gateway, `.onion` mirror, multisig for the ENS name                                                                                        |
 
 ## 13. Testing
 
@@ -215,15 +215,15 @@ each one used here builds and runs under Vite.
 
 ## 14. Decisions
 
-| # | Decision | Outcome |
-|---|---|---|
-| 1 | Event kind | `30078` (NIP-78) now; propose a dedicated kind as a NIP once the schema is stable, then migrate |
-| 2 | Current-status rule | Newest report from a trusted author, falling back to newest valid report; agreement shown as a hint |
-| 3 | Proof-of-work | 16 bits; 20 bits for authors with fewer than 3 known reports |
-| 4 | Default curation list | None. Lists are user-owned; subscribing to others' lists is opt-in |
-| 5 | Platforms | Fixed list plus `other` with a free-text name; new platforms ship in releases |
-| 6 | Names | Development and early testing on raw CID and gateway URLs. Before public launch: **`portly.eth`** (served at `portly.eth.limo`) as the canonical address, which registrars can't seize, and **an own domain with DNSLink** as the easy-to-share URL (domain to be chosen). ArNS deferred; the Arweave copy stays reachable by TX ID. Check `portly.eth` availability before launch work starts |
-| 7 | Archive costs | Batches stay under the 100 KB free tier |
-| 8 | Brand | Lime accent (DESIGN.md §2); text wordmark with a simple geometric mark |
-| 9 | Repo hosting | GitHub, with GitHub Actions for CI and the archive job. Revisit decentralized hosting (Radicle, Nostr git, Codeberg mirrors) later |
-| 10 | License | MIT |
+| #   | Decision              | Outcome                                                                                                                                                                                                                                                                                                                                                                                        |
+| --- | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Event kind            | `30078` (NIP-78) now; propose a dedicated kind as a NIP once the schema is stable, then migrate                                                                                                                                                                                                                                                                                                |
+| 2   | Current-status rule   | Newest report from a trusted author, falling back to newest valid report; agreement shown as a hint                                                                                                                                                                                                                                                                                            |
+| 3   | Proof-of-work         | 16 bits; 20 bits for authors with fewer than 3 known reports                                                                                                                                                                                                                                                                                                                                   |
+| 4   | Default curation list | None. Lists are user-owned; subscribing to others' lists is opt-in                                                                                                                                                                                                                                                                                                                             |
+| 5   | Platforms             | Fixed list plus `other` with a free-text name; new platforms ship in releases                                                                                                                                                                                                                                                                                                                  |
+| 6   | Names                 | Development and early testing on raw CID and gateway URLs. Before public launch: **`portly.eth`** (served at `portly.eth.limo`) as the canonical address, which registrars can't seize, and **an own domain with DNSLink** as the easy-to-share URL (domain to be chosen). ArNS deferred; the Arweave copy stays reachable by TX ID. Check `portly.eth` availability before launch work starts |
+| 7   | Archive costs         | Batches stay under the 100 KB free tier                                                                                                                                                                                                                                                                                                                                                        |
+| 8   | Brand                 | Lime accent (DESIGN.md §2); text wordmark with a simple geometric mark                                                                                                                                                                                                                                                                                                                         |
+| 9   | Repo hosting          | GitHub, with GitHub Actions for CI and the archive job. Revisit decentralized hosting (Radicle, Nostr git, Codeberg mirrors) later                                                                                                                                                                                                                                                             |
+| 10  | License               | MIT                                                                                                                                                                                                                                                                                                                                                                                            |

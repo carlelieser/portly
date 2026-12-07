@@ -35,27 +35,27 @@ component picks them up.
 One source of truth: `src/features/reports/status.ts` maps each status to its
 label, icon, and token. `StatusBadge` is the only component that renders status.
 
-| Status | Label | Icon (lucide) | Token | Hue |
-|---|---|---|---|---|
-| `planned` | Planned | `CircleDashed` | `--status-planned` | slate |
-| `in-progress` | In progress | `Hammer` | `--status-progress` | amber |
-| `playable` | Playable | `Gamepad2` | `--status-playable` | sky |
-| `complete` | Complete | `CircleCheck` | `--status-complete` | emerald |
-| `abandoned` | Abandoned | `CircleSlash` | `--status-abandoned` | rose |
+| Status        | Label       | Icon (lucide)  | Token                | Hue     |
+| ------------- | ----------- | -------------- | -------------------- | ------- |
+| `planned`     | Planned     | `CircleDashed` | `--status-planned`   | slate   |
+| `in-progress` | In progress | `Hammer`       | `--status-progress`  | amber   |
+| `playable`    | Playable    | `Gamepad2`     | `--status-playable`  | sky     |
+| `complete`    | Complete    | `CircleCheck`  | `--status-complete`  | emerald |
+| `abandoned`   | Abandoned   | `CircleSlash`  | `--status-abandoned` | rose    |
 
 Badges use a 15% tinted background, a full-strength icon and text, and a 30% border.
 
 ### Typography
 
-| Role | Font | Size / line height | Weight |
-|---|---|---|---|
-| Display (landing hero) | Geist Sans | `text-5xl` → `text-7xl` at `lg`, tight tracking | 700 |
-| H1 (page title) | Geist Sans | `text-3xl` | 600 |
-| H2 (section) | Geist Sans | `text-xl` | 600 |
-| H3 (card title) | Geist Sans | `text-base` | 600 |
-| Body | Geist Sans | `text-sm` (app), `text-base` (landing, about) | 400 |
-| Meta (timestamps, counts) | Geist Sans | `text-xs`, `text-muted-foreground` | 400 |
-| Code (keys, CIDs, tags) | Geist Mono | `text-xs` | 400 |
+| Role                      | Font       | Size / line height                              | Weight |
+| ------------------------- | ---------- | ----------------------------------------------- | ------ |
+| Display (landing hero)    | Geist Sans | `text-5xl` → `text-7xl` at `lg`, tight tracking | 700    |
+| H1 (page title)           | Geist Sans | `text-3xl`                                      | 600    |
+| H2 (section)              | Geist Sans | `text-xl`                                       | 600    |
+| H3 (card title)           | Geist Sans | `text-base`                                     | 600    |
+| Body                      | Geist Sans | `text-sm` (app), `text-base` (landing, about)   | 400    |
+| Meta (timestamps, counts) | Geist Sans | `text-xs`, `text-muted-foreground`              | 400    |
+| Code (keys, CIDs, tags)   | Geist Mono | `text-xs`                                       | 400    |
 
 ### Spacing, radius, elevation
 
@@ -112,57 +112,58 @@ Shared by every page via `src/app/AppShell.tsx`.
 
 ## 4. Component inventory
 
-Add components with the shadcn CLI only. Generated files live in
-`src/components/ui` (shadcn) and `src/components/magicui` (Magic UI) and are
-edited only to apply tokens.
+Add components with the shadcn CLI only. Generated files (shadcn and
+Magic UI) live in `src/components/ui`, are excluded from linting, and are edited
+only to apply tokens. The `cn` class helper is `src/lib/cn.ts`. A dev gallery of
+every Magic UI component lives in `src/dev`.
 
 ### shadcn/ui
 
-| Component | Used for |
-|---|---|
-| `button` | All actions |
-| `card` | Report cards, panels, settings sections |
-| `badge` | Platform, project type, base for `StatusBadge` |
-| `input`, `textarea`, `label`, `form` | Submit and settings forms |
-| `select` | Status, platform, project type |
-| `command` + `popover` | Game combobox, search |
-| `toggle-group` | Feed status and platform filters |
-| `tabs` | Port page and settings sections |
-| `dialog`, `alert-dialog` | Key export/import, destructive confirmations |
-| `sheet` | Mobile nav and mobile feed filters |
-| `dropdown-menu` | Sort, gateways, report actions (mute, copy ID) |
-| `tooltip`, `hover-card` | Truncated values, author key preview |
-| `skeleton` | Loading states |
-| `alert` | Warnings, offline banner, guardrail notices |
-| `separator`, `scroll-area` | Layout |
-| `switch` | Settings toggles |
-| `avatar` | Author identicons |
-| `accordion` | About FAQ |
-| `breadcrumb` | Port page |
-| `sonner` | Toasts |
-| `navigation-menu` | Header nav |
+| Component                            | Used for                                       |
+| ------------------------------------ | ---------------------------------------------- |
+| `button`                             | All actions                                    |
+| `card`                               | Report cards, panels, settings sections        |
+| `badge`                              | Platform, project type, base for `StatusBadge` |
+| `input`, `textarea`, `label`, `form` | Submit and settings forms                      |
+| `select`                             | Status, platform, project type                 |
+| `command` + `popover`                | Game combobox, search                          |
+| `toggle-group`                       | Feed status and platform filters               |
+| `tabs`                               | Port page and settings sections                |
+| `dialog`, `alert-dialog`             | Key export/import, destructive confirmations   |
+| `sheet`                              | Mobile nav and mobile feed filters             |
+| `dropdown-menu`                      | Sort, gateways, report actions (mute, copy ID) |
+| `tooltip`, `hover-card`              | Truncated values, author key preview           |
+| `skeleton`                           | Loading states                                 |
+| `alert`                              | Warnings, offline banner, guardrail notices    |
+| `separator`, `scroll-area`           | Layout                                         |
+| `switch`                             | Settings toggles                               |
+| `avatar`                             | Author identicons                              |
+| `accordion`                          | About FAQ                                      |
+| `breadcrumb`                         | Port page                                      |
+| `sonner`                             | Toasts                                         |
+| `navigation-menu`                    | Header nav                                     |
 
 ### Magic UI
 
-| Component | Where | Purpose |
-|---|---|---|
-| `animated-grid-pattern` | Landing hero background | Ambient motion behind the headline |
-| `animated-shiny-text` | Landing hero eyebrow pill | "Decentralized · Open · Permanent" |
-| `word-rotate` | Landing hero headline | Rotates target platforms |
-| `shimmer-button` | Landing primary CTA | "Browse ports" |
-| `number-ticker` | Landing stats, port page agreement | Live counts |
-| `marquee` | Landing latest reports | Scrolling strip of real report cards |
-| `bento-grid` | Landing "How it works" | Four feature cells |
-| `animated-beam` | Landing architecture cell | Browser → relays → archive diagram |
-| `border-beam` | Landing featured port card, submit preview | Highlights one card |
-| `terminal` | Landing mirrors section | Shows `ipfs://` and gateway commands |
-| `blur-fade` | Section entrances (landing, about) | First-render reveal |
-| `animated-list` | Reports feed "Live" strip | New reports slide in |
-| `animated-circular-progress-bar` | Submit page | Proof-of-work progress |
-| `confetti` | Submit success | One burst per successful publish |
-| `avatar-circles` | Port page agreement | Authors who agree with current status |
-| `animated-theme-toggler` | Header | Theme switch |
-| `dot-pattern` | Empty states | Subtle background behind empty-state copy |
+| Component                        | Where                                      | Purpose                                   |
+| -------------------------------- | ------------------------------------------ | ----------------------------------------- |
+| `animated-grid-pattern`          | Landing hero background                    | Ambient motion behind the headline        |
+| `animated-shiny-text`            | Landing hero eyebrow pill                  | "Decentralized · Open · Permanent"        |
+| `word-rotate`                    | Landing hero headline                      | Rotates target platforms                  |
+| `shimmer-button`                 | Landing primary CTA                        | "Browse ports"                            |
+| `number-ticker`                  | Landing stats, port page agreement         | Live counts                               |
+| `marquee`                        | Landing latest reports                     | Scrolling strip of real report cards      |
+| `bento-grid`                     | Landing "How it works"                     | Four feature cells                        |
+| `animated-beam`                  | Landing architecture cell                  | Browser → relays → archive diagram        |
+| `border-beam`                    | Landing featured port card, submit preview | Highlights one card                       |
+| `terminal`                       | Landing mirrors section                    | Shows `ipfs://` and gateway commands      |
+| `blur-fade`                      | Section entrances (landing, about)         | First-render reveal                       |
+| `animated-list`                  | Reports feed "Live" strip                  | New reports slide in                      |
+| `animated-circular-progress-bar` | Submit page                                | Proof-of-work progress                    |
+| `confetti`                       | Submit success                             | One burst per successful publish          |
+| `avatar-circles`                 | Port page agreement                        | Authors who agree with current status     |
+| `animated-theme-toggler`         | Header                                     | Theme switch                              |
+| `dot-pattern`                    | Empty states                               | Subtle background behind empty-state copy |
 
 Anything not listed needs a reason in the PR that adds it.
 
@@ -170,17 +171,17 @@ Anything not listed needs a reason in the PR that adds it.
 
 Built once in `src/components/`, composed from the inventory above.
 
-| Component | Anatomy |
-|---|---|
-| `StatusBadge` | Icon + label, tinted per §2; sizes `sm` and `lg` |
-| `ReportCard` | Game (H3) · platform badge · status badge · project name · headline (2-line clamp) · relative time · author avatar + short key · link host |
-| `PortHeader` | Breadcrumb · game (H1) · project · platform + type badges · large status badge · agreement |
-| `AuthorChip` | Identicon `Avatar` + name or short key; `HoverCard` with full key, copy, mute, trust |
-| `KeyText` | Mono truncated key/CID/ID with copy button and tooltip |
-| `EmptyState` | `dot-pattern` background, icon, title, one-line hint, optional action |
-| `ErrorState` | `Alert` (destructive) naming what failed and a retry action |
-| `RelayStatus` | Header indicator and popover (§3) |
-| `FilterBar` | Search input, status `ToggleGroup`, platform `Select`, sort `DropdownMenu`; collapses into a `Sheet` on mobile |
+| Component     | Anatomy                                                                                                                                    |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `StatusBadge` | Icon + label, tinted per §2; sizes `sm` and `lg`                                                                                           |
+| `ReportCard`  | Game (H3) · platform badge · status badge · project name · headline (2-line clamp) · relative time · author avatar + short key · link host |
+| `PortHeader`  | Breadcrumb · game (H1) · project · platform + type badges · large status badge · agreement                                                 |
+| `AuthorChip`  | Identicon `Avatar` + name or short key; `HoverCard` with full key, copy, mute, trust                                                       |
+| `KeyText`     | Mono truncated key/CID/ID with copy button and tooltip                                                                                     |
+| `EmptyState`  | `dot-pattern` background, icon, title, one-line hint, optional action                                                                      |
+| `ErrorState`  | `Alert` (destructive) naming what failed and a retry action                                                                                |
+| `RelayStatus` | Header indicator and popover (§3)                                                                                                          |
+| `FilterBar`   | Search input, status `ToggleGroup`, platform `Select`, sort `DropdownMenu`; collapses into a `Sheet` on mobile                             |
 
 Identicons are generated locally from the public key (deterministic SVG); no
 external avatar services.
