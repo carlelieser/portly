@@ -8,21 +8,37 @@ import {
 import { mirrorsFor, servedCid } from "@/features/build/build-location";
 import { useBuildLocation } from "@/features/build/use-build-location";
 
+import { mirrorScript, type ScriptLine } from "./mirror-script";
+
 const POINTS = [
   "The app is a static bundle on IPFS and Arweave, addressed by its content hash.",
   "Reports live on independent Nostr relays, not on a Portly server.",
   "Anyone can pin a copy and serve it from their own gateway or domain.",
 ];
 
-function useMirrorAddresses(): string[] {
+function useMirrorScript(): ScriptLine[] {
   const location = useBuildLocation();
-  const cid = servedCid(location);
   const urls = mirrorsFor(location).map((mirror) => mirror.url);
-  return cid ? [`ipfs://${cid}`, ...urls] : urls;
+  return mirrorScript(servedCid(location), urls);
+}
+
+function TerminalLine({ line }: { line: ScriptLine }) {
+  if (line.kind === "command") {
+    return (
+      <TypingAnimation duration={25} className="break-all">
+        {line.text}
+      </TypingAnimation>
+    );
+  }
+  return (
+    <AnimatedSpan className="break-all text-muted-foreground">
+      {line.text}
+    </AnimatedSpan>
+  );
 }
 
 export function Mirrors() {
-  const addresses = useMirrorAddresses();
+  const script = useMirrorScript();
   return (
     <section
       className="grid items-center gap-10 lg:grid-cols-2"
@@ -45,11 +61,8 @@ export function Mirrors() {
         </ul>
       </div>
       <Terminal className="max-w-full">
-        <TypingAnimation>$ open portly</TypingAnimation>
-        {addresses.map((address) => (
-          <AnimatedSpan key={address} className="text-muted-foreground">
-            → {address}
-          </AnimatedSpan>
+        {script.map((line) => (
+          <TerminalLine key={line.text} line={line} />
         ))}
       </Terminal>
     </section>
