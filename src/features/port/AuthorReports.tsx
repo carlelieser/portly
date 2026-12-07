@@ -13,7 +13,7 @@ import {
 import { standing, type AuthorStanding } from "@/features/curation/curation";
 import { useCuration } from "@/features/curation/use-curation";
 import { useCurationActions } from "@/features/curation/use-curation-actions";
-import { AuthorChip } from "@/features/reports/AuthorChip";
+import { AuthorCard } from "@/features/curation/AuthorCard";
 import type { Report } from "@/features/reports/report-event";
 import { StatusBadge } from "@/features/reports/StatusBadge";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
@@ -73,7 +73,7 @@ export function AuthorReports({ reports }: { reports: Report[] }) {
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <StatusBadge status={report.status} />
-              <AuthorChip pubkey={report.pubkey} />
+              <AuthorCard pubkey={report.pubkey} />
               {authorStanding === "trusted" ? (
                 <Badge variant="secondary">
                   <BadgeCheck /> Trusted

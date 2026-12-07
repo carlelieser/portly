@@ -1,7 +1,7 @@
 import { ArrowRight } from "lucide-react";
 
 import { RelativeTime } from "@/components/RelativeTime";
-import { AuthorChip } from "@/features/reports/AuthorChip";
+import { AuthorCard } from "@/features/curation/AuthorCard";
 import { STATUS_STYLES } from "@/features/reports/status";
 import { StatusBadge } from "@/features/reports/StatusBadge";
 
@@ -33,7 +33,7 @@ export function HistoryTimeline({ entries }: { entries: HistoryEntry[] }) {
             <StatusChange entry={entry} />
           </div>
           <p className="text-sm">{entry.report.title}</p>
-          <AuthorChip pubkey={entry.report.pubkey} />
+          <AuthorCard pubkey={entry.report.pubkey} />
         </li>
       ))}
     </ol>
