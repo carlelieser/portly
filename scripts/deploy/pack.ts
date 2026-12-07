@@ -11,7 +11,7 @@ export interface PackedSite {
   /** Root CID of the directory, as every IPFS node computes it. */
   cid: string;
   /** The whole directory as a CAR file whose header names `cid` as root. */
-  car: Uint8Array;
+  car: Uint8Array<ArrayBuffer>;
 }
 
 async function readSite(root: string): Promise<File[]> {
