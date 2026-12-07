@@ -69,6 +69,7 @@ export function MarkdownEditor(props: MarkdownEditorProps) {
         <ToggleGroup
           type="single"
           size="sm"
+          spacing={0}
           aria-label="Editor mode"
           value={mode}
           // A single toggle group clears on re-click; keep one mode selected.
