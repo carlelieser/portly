@@ -14,7 +14,7 @@ import {
 export function UnsavedChangesDialog({ hasChanges }: { hasChanges: boolean }) {
   const blocker = useBlocker(
     ({ currentLocation, nextLocation }) =>
-      hasChanges && currentLocation.pathname !== nextLocation.pathname,
+      hasChanges && currentLocation.key !== nextLocation.key,
   );
   const isBlocked = blocker.state === "blocked";
   return (

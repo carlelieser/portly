@@ -134,6 +134,16 @@ describe("SubmitPage", () => {
     expect(screen.getByLabelText("Project")).toHaveValue("celeste-web");
   });
 
+  it("prefills again when the URL changes while the page is open", async () => {
+    const { router } = renderSubmit();
+
+    act(() => void router.navigate("/submit?game=Celeste"));
+
+    expect(
+      await screen.findByRole("combobox", { name: "Game" }),
+    ).toHaveTextContent("Celeste");
+  });
+
   it("suggests games already in the feed", async () => {
     const { user, transport } = renderSubmit();
     act(() =>

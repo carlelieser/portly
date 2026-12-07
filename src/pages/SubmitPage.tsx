@@ -46,7 +46,16 @@ function MobilePreview() {
   );
 }
 
-export function SubmitPage({ miner = workerMiner }: { miner?: Miner }) {
+interface SubmitPageProps {
+  miner?: Miner;
+}
+
+export function SubmitPage(props: SubmitPageProps) {
+  const [searchParams] = useSearchParams();
+  return <SubmitForm key={searchParams.toString()} {...props} />;
+}
+
+function SubmitForm({ miner = workerMiner }: SubmitPageProps) {
   const [searchParams] = useSearchParams();
   const { reports } = useFeed();
   const games = useMemo(() => knownGames(reports), [reports]);
