@@ -16,9 +16,10 @@ export function AuthorChip({
   className?: string;
 }) {
   return (
+    // Above a card's stretched link, so hovering the ID reveals the button.
     <span
       className={cn(
-        "group/author inline-flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground",
+        "group/author relative z-10 inline-flex items-center gap-1.5 text-xs whitespace-nowrap text-muted-foreground",
         className,
       )}
     >
@@ -32,7 +33,7 @@ export function AuthorChip({
         <Button
           variant="ghost"
           size="icon-xs"
-          className="absolute inset-0 z-10 size-4 rounded-sm opacity-0 group-hover/author:opacity-100 focus-visible:opacity-100"
+          className="absolute inset-0 size-4 rounded-sm opacity-0 group-hover/author:opacity-100 focus-visible:opacity-100"
           aria-label={`Copy public key ${shortNpub(pubkey)}`}
           onClick={(event) => {
             // Inside a link, copying shouldn't follow it; React Router also
