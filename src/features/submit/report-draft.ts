@@ -57,6 +57,7 @@ export function draftFromParams(params: URLSearchParams): ReportDraft {
     ...EMPTY_DRAFT,
     game: params.get("game") ?? "",
     platform: oneOf(PLATFORMS, params.get("platform")),
+    platformName: params.get("platformName") ?? "",
     project: params.get("project") ?? "",
     projectType: oneOf(PROJECT_TYPES, params.get("type")),
   };

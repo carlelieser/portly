@@ -12,7 +12,7 @@ function authorPortKey(report: Report): string {
 }
 
 // NIP-01 addressable events: newest wins; equal timestamps keep the lowest id.
-function isNewer(candidate: Report, current: Report): boolean {
+export function isNewer(candidate: Report, current: Report): boolean {
   if (candidate.createdAt !== current.createdAt)
     return candidate.createdAt > current.createdAt;
   return candidate.id < current.id;
