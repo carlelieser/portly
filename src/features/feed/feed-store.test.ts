@@ -89,6 +89,31 @@ describe("FeedStore", () => {
     ]);
   });
 
+  it("keeps replaced reports in history, without listing them as live", async () => {
+    const { store, transport, cache } = setup();
+    const secretKey = generateSecretKey();
+    const newer = signedReport({ secretKey, createdAt: 200 });
+    const older = signedReport({
+      secretKey,
+      createdAt: 100,
+      changes: { status: "in-progress" },
+    });
+    transport.eose();
+
+    transport.emit(newer);
+    transport.emit(older);
+    transport.emit(older);
+    await settle();
+
+    const snapshot = store.getSnapshot();
+    expect(snapshot.history.map((report) => report.id).sort()).toEqual(
+      [newer.id, older.id].sort(),
+    );
+    expect(snapshot.reports.map((report) => report.id)).toEqual([newer.id]);
+    expect(snapshot.liveReports.map((report) => report.id)).toEqual([newer.id]);
+    expect(cache.saved).toHaveLength(2);
+  });
+
   it("keeps reports from different authors on the same port", async () => {
     const { store, transport } = setup();
     transport.emit(signedReport());

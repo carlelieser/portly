@@ -18,20 +18,32 @@ function isNewer(candidate: Report, current: Report): boolean {
   return candidate.id < current.id;
 }
 
+/** current: now the author's latest for its port; past: kept for history only. */
+export type IndexChange = "current" | "past" | "duplicate";
+
 export class ReportIndex {
   private readonly byAuthorPort = new Map<string, Report>();
+  private readonly byId = new Map<string, Report>();
 
-  /** Returns true when the report changed what the index holds. */
-  add(report: Report): boolean {
+  add(report: Report): IndexChange {
+    if (this.byId.has(report.id)) return "duplicate";
+    this.byId.set(report.id, report);
     const key = authorPortKey(report);
     const current = this.byAuthorPort.get(key);
     const isReplacement = current === undefined || isNewer(report, current);
-    if (isReplacement) this.byAuthorPort.set(key, report);
-    return isReplacement;
+    if (!isReplacement) return "past";
+    this.byAuthorPort.set(key, report);
+    return "current";
   }
 
+  /** Each author's latest report per port. */
   reports(): Report[] {
     return [...this.byAuthorPort.values()];
+  }
+
+  /** Every report seen, including ones later replaced. */
+  history(): Report[] {
+    return [...this.byId.values()];
   }
 }
 
