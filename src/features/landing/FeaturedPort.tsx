@@ -1,5 +1,3 @@
-import { Link } from "react-router";
-
 import { BorderBeam } from "@/components/ui/border-beam";
 import type { PortSummary } from "@/features/feed/report-index";
 import { portPath } from "@/features/reports/paths";
@@ -22,14 +20,13 @@ export function FeaturedPort({ port }: { port: PortSummary }) {
           {port.authorCount === 1 ? "author" : "authors"}
         </p>
       </div>
-      <Link
-        to={portPath(port.portId)}
-        className={`group relative overflow-hidden text-left ${REPORT_CARD_CLASSES} p-6 transition-colors hover:border-foreground/20`}
+      <div
+        className={`group relative overflow-hidden text-left ${REPORT_CARD_CLASSES} p-6 transition-colors hover:border-foreground/20 has-[a:focus-visible]:ring-2 has-[a:focus-visible]:ring-ring`}
         data-testid="featured-port"
       >
-        <ReportCardBody report={port.current} />
+        <ReportCardBody report={port.current} href={portPath(port.portId)} />
         <BorderBeam size={120} duration={10} />
-      </Link>
+      </div>
     </section>
   );
 }
