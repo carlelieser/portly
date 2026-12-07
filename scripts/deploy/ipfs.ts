@@ -9,7 +9,10 @@ interface DagImportLine {
   Root?: { Cid: { "/": string }; PinErrorMsg: string };
 }
 
-/** Imports the CAR into a Kubo node and pins its root there. */
+/**
+ * Imports the CAR into a Kubo node (the own one, or a hosted Kubo-compatible
+ * RPC) and pins its root there.
+ */
 export async function importToKubo(
   node: KuboNode,
   car: Uint8Array<ArrayBuffer>,
@@ -20,11 +23,12 @@ export async function importToKubo(
   const headers: HeadersInit = node.authorization
     ? { authorization: node.authorization }
     : {};
+  const label = node.name ?? "Kubo";
   const response = await fetch(
     `${node.apiUrl}/api/v0/dag/import?pin-roots=true`,
     { method: "POST", body: form, headers },
   );
-  if (!response.ok) throw await failure("Kubo", response);
+  if (!response.ok) throw await failure(label, response);
   // Kubo answers with one JSON object per line.
   const lines = (await response.text())
     .split("\n")
@@ -32,9 +36,11 @@ export async function importToKubo(
     .map((line) => JSON.parse(line) as DagImportLine);
   const root = lines.find((line) => line.Root)?.Root;
   if (root?.Cid["/"] !== cid) {
-    throw new Error(`Kubo imported ${root?.Cid["/"] ?? "nothing"}, not ${cid}`);
+    throw new Error(
+      `${label} imported ${root?.Cid["/"] ?? "nothing"}, not ${cid}`,
+    );
   }
-  if (root.PinErrorMsg) throw new Error(`Kubo pin: ${root.PinErrorMsg}`);
+  if (root.PinErrorMsg) throw new Error(`${label} pin: ${root.PinErrorMsg}`);
 }
 
 interface PinStatus {

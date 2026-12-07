@@ -6,9 +6,37 @@ import { packSite } from "./pack.ts";
 import type { DeploySummary } from "./report.ts";
 import { runStep, type StepResult } from "./steps.ts";
 
+type PackedSite = Awaited<ReturnType<typeof packSite>>;
+
+/** Hosted copies: CAR uploads to remote nodes and pins by CID, in parallel. */
+function remoteCopySteps(
+  config: DeployConfig,
+  site: PackedSite,
+): Promise<StepResult[]> {
+  const uploads = config.remoteNodes.map((node) =>
+    runStep(`Upload: ${node.name}`, null, async () => {
+      await importToKubo(node, site.car, site.cid);
+      return "imported and pinned";
+    }),
+  );
+  const pins = config.pinningServices.map((service) =>
+    runStep(`Pin: ${service.name}`, null, async () => {
+      const pin = await pinRemotely(service, site.cid, config.origins);
+      return `${pin.status} (request ${pin.requestid})`;
+    }),
+  );
+  return Promise.all([...uploads, ...pins]);
+}
+
+const NO_REMOTE_COPIES: StepResult = {
+  name: "Remote copies",
+  status: "skipped",
+  detail: "KUBO_REMOTES and PINNING_SERVICES not set",
+};
+
 async function ipfsSteps(
   config: DeployConfig,
-  site: Awaited<ReturnType<typeof packSite>>,
+  site: PackedSite,
 ): Promise<StepResult[]> {
   // The own node goes first, so pinning services can fetch from it.
   const kubo = await runStep(
@@ -19,24 +47,8 @@ async function ipfsSteps(
       return "imported and pinned";
     },
   );
-  const pins = await Promise.all(
-    config.pinningServices.map((service) =>
-      runStep(`Pin: ${service.name}`, null, async () => {
-        const pin = await pinRemotely(service, site.cid, config.origins);
-        return `${pin.status} (request ${pin.requestid})`;
-      }),
-    ),
-  );
-  const noPins: StepResult[] = pins.length
-    ? []
-    : [
-        {
-          name: "Pinning services",
-          status: "skipped",
-          detail: "PINNING_SERVICES not set",
-        },
-      ];
-  return [kubo, ...pins, ...noPins];
+  const remote = await remoteCopySteps(config, site);
+  return [kubo, ...(remote.length ? remote : [NO_REMOTE_COPIES])];
 }
 
 function dnslinkSkipReason(config: DeployConfig, cid: string): string | null {

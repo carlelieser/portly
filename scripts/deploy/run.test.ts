@@ -8,9 +8,9 @@ const packSite = vi.fn(async () => ({
   car: new Uint8Array(),
 }));
 // The import takes a moment, so pins started early would be recorded first.
-const importToKubo = vi.fn(async () => {
+const importToKubo = vi.fn(async (node: { name?: string }) => {
   await new Promise((resolve) => setTimeout(resolve, 10));
-  calls.push("kubo");
+  calls.push(node.name ? `upload:${node.name}` : "kubo");
 });
 const pinRemotely = vi.fn(async (service: { name: string }) => {
   calls.push(`pin:${service.name}`);
@@ -32,6 +32,7 @@ const { runDeploy } = await import("./run.ts");
 const BARE: DeployConfig = {
   siteDir: "dist",
   ensName: "portly.eth",
+  remoteNodes: [],
   pinningServices: [],
   origins: [],
 };
@@ -39,6 +40,9 @@ const BARE: DeployConfig = {
 const FULL: DeployConfig = {
   ...BARE,
   kubo: { apiUrl: "http://kubo:5001" },
+  remoteNodes: [
+    { name: "filebase", apiUrl: "https://rpc", authorization: "Bearer t" },
+  ],
   pinningServices: [
     { name: "pinata", endpoint: "https://a", token: "t" },
     { name: "filebase", endpoint: "https://b", token: "t" },
@@ -71,7 +75,11 @@ describe("runDeploy", () => {
     const summary = await runDeploy(FULL);
 
     expect(calls[0]).toBe("kubo");
-    expect(calls.slice(1).sort()).toEqual(["pin:filebase", "pin:pinata"]);
+    expect(calls.slice(1).sort()).toEqual([
+      "pin:filebase",
+      "pin:pinata",
+      "upload:filebase",
+    ]);
     expect(summary.arweaveTxId).toBe("tx123");
     expect(setDnslink).toHaveBeenCalledWith(FULL.cloudflare, {
       name: "_dnslink.portly.example",
@@ -91,6 +99,23 @@ describe("runDeploy", () => {
     expect(statuses["Pin: pinata"]).toBe("failed");
     expect(statuses["Pin: filebase"]).toBe("done");
     expect(statuses.Arweave).toBe("done");
+  });
+
+  it("uploads the CAR to remote nodes", async () => {
+    const summary = await runDeploy(FULL);
+
+    expect(importToKubo).toHaveBeenCalledWith(
+      FULL.remoteNodes[0],
+      expect.any(Uint8Array),
+      "bafyroot",
+    );
+    const upload = summary.steps.find(
+      (step) => step.name === "Upload: filebase",
+    );
+    expect(upload).toMatchObject({
+      status: "done",
+      detail: "imported and pinned",
+    });
   });
 
   it("prints the DNSLink record when there's no Cloudflare token", async () => {

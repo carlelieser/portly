@@ -11,6 +11,13 @@ export interface KuboNode {
   apiUrl: string;
   /** Sent as the Authorization header when the RPC is behind auth. */
   authorization?: string;
+  /** Shown in step names and errors; the own node has none. */
+  name?: string;
+}
+
+/** A hosted Kubo-compatible RPC, such as Filebase's, that takes the CAR. */
+export interface RemoteKubo extends KuboNode {
+  name: string;
 }
 
 export interface PinningService {
@@ -29,6 +36,7 @@ export interface DeployConfig {
   siteDir: string;
   ensName: string;
   kubo?: KuboNode;
+  remoteNodes: RemoteKubo[];
   pinningServices: PinningService[];
   /** Multiaddrs of nodes that hold the content, passed to pinning services. */
   origins: string[];
@@ -45,23 +53,43 @@ function expandHome(file: string | undefined): string | undefined {
   return path.join(homedir(), file.slice(2));
 }
 
-function parsePinningServices(raw: string | undefined): PinningService[] {
+/** Parses a JSON array of objects whose `keys` all hold strings. */
+function parseJsonList(
+  raw: string | undefined,
+  variable: string,
+  keys: string[],
+): Record<string, string>[] {
   if (!raw) return [];
   const parsed: unknown = JSON.parse(raw);
   const isValid =
     Array.isArray(parsed) &&
-    parsed.every(
-      (entry) =>
-        typeof entry?.name === "string" &&
-        typeof entry?.endpoint === "string" &&
-        typeof entry?.token === "string",
+    parsed.every((entry) =>
+      keys.every((key) => typeof entry?.[key] === "string"),
     );
   if (!isValid) {
     throw new Error(
-      "PINNING_SERVICES must be a JSON array of { name, endpoint, token }",
+      `${variable} must be a JSON array of { ${keys.join(", ")} }`,
     );
   }
-  return parsed as PinningService[];
+  return parsed as Record<string, string>[];
+}
+
+function parsePinningServices(raw: string | undefined): PinningService[] {
+  return parseJsonList(raw, "PINNING_SERVICES", [
+    "name",
+    "endpoint",
+    "token",
+  ]).map(({ name, endpoint, token }) => ({ name, endpoint, token }));
+}
+
+function parseRemoteNodes(raw: string | undefined): RemoteKubo[] {
+  return parseJsonList(raw, "KUBO_REMOTES", ["name", "url", "token"]).map(
+    ({ name, url, token }) => ({
+      name,
+      apiUrl: url,
+      authorization: `Bearer ${token}`,
+    }),
+  );
 }
 
 function parseCloudflare(env: Env): CloudflareDns | undefined {
@@ -82,6 +110,7 @@ export function readDeployConfig(env: Env): DeployConfig {
     kubo: kuboUrl
       ? { apiUrl: kuboUrl, authorization: env.KUBO_API_AUTH }
       : undefined,
+    remoteNodes: parseRemoteNodes(env.KUBO_REMOTES),
     pinningServices: parsePinningServices(env.PINNING_SERVICES),
     origins: (env.IPFS_ORIGINS ?? "").split(",").filter(Boolean),
     arweaveJwkPath: expandHome(env.ARWEAVE_JWK_PATH),

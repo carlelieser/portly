@@ -41,8 +41,10 @@ deploy step whose settings are present. Copy
 and fill in the targets you use:
 
 1. **Own IPFS node:** imports the CAR into Kubo and pins it.
-2. **Pinning services:** asks each Pinning Service API provider (Pinata,
-   Filebase, 4EVERLAND, or any other) to pin the CID.
+2. **Remote copies:** uploads the CAR to each hosted Kubo-compatible RPC in
+   `KUBO_REMOTES` (such as Filebase, on its free plan), and asks each Pinning
+   Service API provider in `PINNING_SERVICES` to pin the CID (Pinata and
+   Filebase need a paid plan for that).
 3. **Arweave:** uploads the site through Turbo and returns the manifest
    transaction ID.
 4. **DNSLink:** sets `_dnslink.<domain>` on Cloudflare, or prints the record to
