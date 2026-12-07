@@ -75,6 +75,6 @@ export function signedReport({
 export function fakeFeedStore(relays: string[] = ["wss://one.example"]) {
   const transport = new FakeTransport();
   const cache = new MemoryCache();
-  const store = new FeedStore({ relays, transport, cache });
+  const store = new FeedStore({ relays, transport, cache, minPowBits: 0 });
   return { store, transport, cache };
 }

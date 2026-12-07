@@ -7,6 +7,8 @@ import {
 } from "nostr-tools/pure";
 import { describe, expect, it } from "vitest";
 
+import { mineEvent } from "@/features/pow/pow";
+
 import { buildReportEvent, parseReportEvent } from "./report-event";
 import { VALID_REPORT } from "./testing/report-fixtures";
 
@@ -63,7 +65,7 @@ describe("parseReportEvent", () => {
   it("round-trips a signed report", () => {
     const event = sign(template);
 
-    expect(parseReportEvent(event)).toEqual({
+    expect(parseReportEvent(event, 0)).toEqual({
       ok: true,
       report: {
         ...VALID_REPORT,
@@ -81,7 +83,10 @@ describe("parseReportEvent", () => {
       platform: "other" as const,
       platformName: "Sega Saturn",
     };
-    const result = parseReportEvent(sign(buildReportEvent(input, CREATED_AT)));
+    const result = parseReportEvent(
+      sign(buildReportEvent(input, CREATED_AT)),
+      0,
+    );
 
     expect(result.ok && result.report.platformName).toBe("Sega Saturn");
   });
@@ -105,7 +110,10 @@ describe("parseReportEvent", () => {
       }),
     ],
   ] as const)("rejects with %s", (reason, makeEvent) => {
-    expect(parseReportEvent(makeEvent())).toMatchObject({ ok: false, reason });
+    expect(parseReportEvent(makeEvent(), 0)).toMatchObject({
+      ok: false,
+      reason,
+    });
   });
 
   it("rejects links outside the allowlist even when signed", () => {
@@ -113,12 +121,38 @@ describe("parseReportEvent", () => {
       ...JSON.parse(template.content),
       link: "https://example.com/game.iso",
     });
-    const result = parseReportEvent(sign({ ...template, content }));
+    const result = parseReportEvent(sign({ ...template, content }), 0);
 
     expect(result).toMatchObject({
       ok: false,
       reason: "invalid-fields",
       detail: expect.stringContaining("link"),
+    });
+  });
+});
+
+describe("parseReportEvent proof-of-work", () => {
+  const unsigned = { ...template, pubkey: getPublicKey(SECRET_KEY) };
+
+  it("accepts reports that meet the required difficulty", () => {
+    const mined = mineEvent(unsigned, 8)!;
+
+    expect(parseReportEvent(sign(mined), 8)).toMatchObject({ ok: true });
+  });
+
+  it("rejects reports below the required difficulty", () => {
+    const mined = mineEvent(unsigned, 4)!;
+
+    expect(parseReportEvent(fromRelay(sign(mined)), 12)).toMatchObject({
+      ok: false,
+      reason: "insufficient-pow",
+    });
+  });
+
+  it("rejects reports without a nonce tag when work is required", () => {
+    expect(parseReportEvent(sign(template), 1)).toMatchObject({
+      ok: false,
+      reason: "insufficient-pow",
     });
   });
 });

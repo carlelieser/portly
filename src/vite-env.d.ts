@@ -2,6 +2,8 @@
 
 interface ImportMetaEnv {
   readonly VITE_RELAYS?: string;
+  readonly VITE_POW_BITS?: string;
+  readonly VITE_POW_NEW_AUTHOR_BITS?: string;
 }
 
 interface ImportMeta {

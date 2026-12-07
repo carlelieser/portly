@@ -38,6 +38,7 @@ export interface FeedStoreOptions {
   relays: string[];
   transport: RelayTransport;
   cache: ReportCache;
+  minPowBits?: number;
 }
 
 export const REPORT_FILTER: Filter = {
@@ -133,7 +134,7 @@ export class FeedStore {
   }
 
   private addEvent(event: NostrEvent): Report | null {
-    const result = parseReportEvent(event);
+    const result = parseReportEvent(event, this.options.minPowBits);
     if (!result.ok) return null;
     return this.index.add(result.report) ? result.report : null;
   }

@@ -1,7 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 4173;
-import { MOCK_RELAY_PORT } from "./e2e/relay-port";
+import { E2E_POW_BITS, MOCK_RELAY_PORT } from "./e2e/relay-port";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -24,7 +24,11 @@ export default defineConfig({
     {
       command: `pnpm build && pnpm preview --port ${PORT} --strictPort`,
       port: PORT,
-      env: { VITE_RELAYS: `ws://localhost:${MOCK_RELAY_PORT}` },
+      env: {
+        VITE_RELAYS: `ws://localhost:${MOCK_RELAY_PORT}`,
+        VITE_POW_BITS: String(E2E_POW_BITS),
+        VITE_POW_NEW_AUTHOR_BITS: String(E2E_POW_BITS + 2),
+      },
       reuseExistingServer: !process.env.CI,
     },
   ],

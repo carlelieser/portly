@@ -12,7 +12,12 @@ const RELAYS = ["wss://one.example", "wss://two.example"];
 
 function setup(cache = new MemoryCache()) {
   const transport = new FakeTransport();
-  const store = new FeedStore({ relays: RELAYS, transport, cache });
+  const store = new FeedStore({
+    relays: RELAYS,
+    transport,
+    cache,
+    minPowBits: 0,
+  });
   const stop = store.start();
   return { store, transport, cache, stop };
 }

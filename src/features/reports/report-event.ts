@@ -1,6 +1,9 @@
 import type { EventTemplate, NostrEvent } from "nostr-tools/pure";
 import { verifyEvent } from "nostr-tools/pure";
 
+import { POW_POLICY } from "@/features/pow/pow-policy";
+import { proofOfWork } from "@/features/pow/pow";
+
 import { portIdFor } from "./port-id";
 import {
   APP_TAG,
@@ -23,6 +26,7 @@ export type ParseFailureReason =
   | "bad-signature"
   | "not-portly"
   | "unsupported-schema"
+  | "insufficient-pow"
   | "bad-content"
   | "invalid-fields"
   | "port-id-mismatch";
@@ -129,9 +133,18 @@ function checkEnvelope(event: NostrEvent): ParseResult | null {
   return null;
 }
 
-export function parseReportEvent(event: NostrEvent): ParseResult {
+export function parseReportEvent(
+  event: NostrEvent,
+  minPowBits = POW_POLICY.bits,
+): ParseResult {
   const envelopeFailure = checkEnvelope(event);
   if (envelopeFailure) return envelopeFailure;
+  const pow = proofOfWork(event);
+  if (pow < minPowBits)
+    return fail(
+      "insufficient-pow",
+      `Proof-of-work ${pow} bits, need ${minPowBits}`,
+    );
   const content = readContent(event);
   if (!content)
     return fail(
