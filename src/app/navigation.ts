@@ -23,10 +23,4 @@ export const PLACEHOLDER_PAGES: PlaceholderPageSpec[] = [
     description: "Identity, relays, curation, and appearance.",
     milestone: "M7",
   },
-  {
-    path: "about",
-    title: "About",
-    description: "What Portly is, what it isn't, and how to mirror it.",
-    milestone: "M6",
-  },
 ];

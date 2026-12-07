@@ -1,5 +1,6 @@
 import type { RouteObject } from "react-router";
 
+import { AboutPage } from "@/pages/AboutPage";
 import { LandingPage } from "@/pages/LandingPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { PlaceholderPage } from "@/pages/PlaceholderPage";
@@ -17,6 +18,7 @@ export const routes: RouteObject[] = [
       { index: true, element: <LandingPage /> },
       { path: "reports", element: <ReportsPage /> },
       { path: "port/:id", element: <PortPage /> },
+      { path: "about", element: <AboutPage /> },
       { path: "submit", element: <SubmitPage /> },
       ...PLACEHOLDER_PAGES.map((spec) => ({
         path: spec.path,
