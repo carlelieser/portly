@@ -24,12 +24,6 @@ export const PLACEHOLDER_PAGES: PlaceholderPageSpec[] = [
     milestone: "M5",
   },
   {
-    path: "submit",
-    title: "Submit a report",
-    description: "Create or update a progress report for a port.",
-    milestone: "M4",
-  },
-  {
     path: "settings",
     title: "Settings",
     description: "Identity, relays, curation, and appearance.",
