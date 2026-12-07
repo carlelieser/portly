@@ -36,18 +36,21 @@ function SourceLink({ link }: { link: string }) {
 
 function PortIdValue({ portId }: { portId: string }) {
   return (
-    <span className="flex items-center gap-1">
-      <code className="font-mono text-xs break-all">{portId}</code>
-      <Button
-        variant="ghost"
-        size="icon"
-        className="size-6 shrink-0"
-        aria-label="Copy port ID"
-        onClick={() => void copyToClipboard("Port ID", portId)}
-      >
-        <Copy className="size-3" />
-      </Button>
-    </span>
+    <div className="space-y-1 text-sm">
+      <p className="text-muted-foreground">Port ID</p>
+      <div className="flex items-start gap-1">
+        <code className="font-mono text-xs break-all">{portId}</code>
+        <Button
+          variant="ghost"
+          size="icon"
+          className="size-6 shrink-0"
+          aria-label="Copy port ID"
+          onClick={() => void copyToClipboard("Port ID", portId)}
+        >
+          <Copy className="size-3" />
+        </Button>
+      </div>
+    </div>
   );
 }
 
@@ -71,10 +74,8 @@ export function PortDetailsCard({ details }: { details: PortDetails }) {
           <Row label="Last update">
             <RelativeTime timestamp={current.createdAt} />
           </Row>
-          <Row label="Port ID">
-            <PortIdValue portId={details.portId} />
-          </Row>
         </dl>
+        <PortIdValue portId={details.portId} />
         <Button className="w-full" asChild>
           <Link to={submitPathFor(current)}>
             <PenLine /> Update this port
