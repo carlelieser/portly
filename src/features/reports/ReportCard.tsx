@@ -15,7 +15,7 @@ export function ReportCard({ port }: { port: PortSummary }) {
       className={`group ${REPORT_CARD_CLASSES} transition-colors hover:border-foreground/20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none`}
       data-testid="report-card"
     >
-      <ReportCardBody report={port.latest} />
+      <ReportCardBody report={port.current} />
     </Link>
   );
 }

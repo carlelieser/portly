@@ -68,25 +68,26 @@ export function hasActiveFilters(filters: FeedFilters): boolean {
 }
 
 function matches(port: PortSummary, filters: FeedFilters): boolean {
-  const { latest } = port;
+  const { current } = port;
   const query = filters.query.trim().toLowerCase();
   const matchesQuery =
-    !query || `${latest.game} ${latest.project}`.toLowerCase().includes(query);
+    !query ||
+    `${current.game} ${current.project}`.toLowerCase().includes(query);
   const checks = [
     matchesQuery,
-    !filters.status || latest.status === filters.status,
-    !filters.platform || latest.platform === filters.platform,
-    !filters.projectType || latest.projectType === filters.projectType,
+    !filters.status || current.status === filters.status,
+    !filters.platform || current.platform === filters.platform,
+    !filters.projectType || current.projectType === filters.projectType,
   ];
   return checks.every(Boolean);
 }
 
 const COMPARATORS: Record<Sort, (a: PortSummary, b: PortSummary) => number> = {
-  newest: (a, b) => b.latest.createdAt - a.latest.createdAt,
+  newest: (a, b) => b.updatedAt - a.updatedAt,
   "most-reports": (a, b) =>
-    b.reportCount - a.reportCount || b.latest.createdAt - a.latest.createdAt,
+    b.reportCount - a.reportCount || b.updatedAt - a.updatedAt,
   game: (a, b) =>
-    a.latest.game.localeCompare(b.latest.game) ||
+    a.current.game.localeCompare(b.current.game) ||
     a.portId.localeCompare(b.portId),
 };
 

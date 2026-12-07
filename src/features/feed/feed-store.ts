@@ -12,7 +12,7 @@ import {
 import { APP_TAG, REPORT_KIND } from "@/features/reports/schema";
 
 import type { ReportCache } from "./report-cache";
-import { ReportIndex, type IndexChange } from "./report-index";
+import { latestPerAuthor, ReportIndex, type IndexChange } from "./report-index";
 
 export interface RelayConnection {
   url: string;
@@ -67,6 +67,7 @@ export class FeedStore {
   private readonly listeners = new Set<() => void>();
   private snapshot: FeedSnapshot;
   private emitTimer: ReturnType<typeof setTimeout> | null = null;
+  private live: Report[] = [];
   private stopHandlers: Array<() => void> = [];
   private readonly options: FeedStoreOptions;
 
@@ -145,14 +146,7 @@ export class FeedStore {
     if (!report || change === "duplicate") return;
     void this.persist(event);
     const isLive = change === "current" && !this.snapshot.isLoading;
-    if (isLive) {
-      this.update({
-        liveReports: [report, ...this.snapshot.liveReports].slice(
-          0,
-          MAX_LIVE_REPORTS,
-        ),
-      });
-    }
+    if (isLive) this.live = [report, ...this.live].slice(0, MAX_LIVE_REPORTS);
     this.scheduleEmit();
   }
 
@@ -197,8 +191,14 @@ export class FeedStore {
     }, EMIT_DELAY_MS);
   }
 
-  private indexed(): Pick<FeedSnapshot, "reports" | "history"> {
-    return { reports: this.index.reports(), history: this.index.history() };
+  private indexed(): Pick<FeedSnapshot, "reports" | "history" | "liveReports"> {
+    const history = this.index.history();
+    const allowed = new Set(history.map((report) => report.id));
+    return {
+      reports: latestPerAuthor(history),
+      history,
+      liveReports: this.live.filter((report) => allowed.has(report.id)),
+    };
   }
 
   private update(changes: Partial<FeedSnapshot>): void {

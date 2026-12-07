@@ -27,7 +27,7 @@ export function FeaturedPort({ port }: { port: PortSummary }) {
         className={`group relative overflow-hidden text-left ${REPORT_CARD_CLASSES} p-6 transition-colors hover:border-foreground/20`}
         data-testid="featured-port"
       >
-        <ReportCardBody report={port.latest} />
+        <ReportCardBody report={port.current} />
         <BorderBeam size={120} duration={10} />
       </Link>
     </section>
