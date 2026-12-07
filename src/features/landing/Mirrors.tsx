@@ -61,7 +61,11 @@ export function Mirrors() {
           ))}
         </ul>
       </div>
-      <Terminal className="max-w-full">
+      {/* The CID and Arweave copy arrive after load; a new script replays. */}
+      <Terminal
+        key={script.map((line) => line.text).join("\n")}
+        className="max-w-full"
+      >
         {script.map((line) => (
           <TerminalLine key={line.text} line={line} />
         ))}
