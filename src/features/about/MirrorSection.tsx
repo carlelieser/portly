@@ -1,17 +1,16 @@
-import { useMemo } from "react";
-
 import { KeyText } from "@/components/KeyText";
 import {
-  detectBuildLocation,
   mirrorsFor,
+  servedCid,
   type BuildLocation,
 } from "@/features/build/build-location";
+import { useBuildLocation } from "@/features/build/use-build-location";
 
 import { ProseSection } from "./Prose";
 
 function BuildIdentifier({ location }: { location: BuildLocation }) {
-  if (location.kind === "ipfs")
-    return <KeyText label="CID" value={location.cid} />;
+  const cid = servedCid(location);
+  if (cid) return <KeyText label="CID" value={cid} />;
   if (location.kind === "arweave")
     return <KeyText label="Arweave TX" value={location.txId} />;
   return (
@@ -31,7 +30,7 @@ const PIN_STEPS = [
 ];
 
 export function MirrorSection() {
-  const location = useMemo(() => detectBuildLocation(window.location.href), []);
+  const location = useBuildLocation();
   return (
     <ProseSection id="mirror" title="Mirror it">
       <BuildIdentifier location={location} />

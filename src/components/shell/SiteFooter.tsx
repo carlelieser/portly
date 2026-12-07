@@ -11,24 +11,28 @@ import {
 } from "@/components/ui/dropdown-menu";
 import {
   mirrorsFor,
+  servedCid,
   type BuildLocation,
 } from "@/features/build/build-location";
 
 function BuildId({ location }: { location: BuildLocation }) {
-  switch (location.kind) {
-    case "ipfs":
-      return <KeyText label="CID" value={location.cid} />;
-    case "arweave":
-      return <KeyText label="Arweave tx" value={location.txId} />;
-    case "ens":
-      return (
+  if (location.kind === "arweave") {
+    return <KeyText label="Arweave tx" value={location.txId} />;
+  }
+  if (location.kind === "unknown") {
+    return <span className="text-muted-foreground">Local build</span>;
+  }
+  const cid = servedCid(location);
+  return (
+    <>
+      {location.kind === "ipfs" ? null : (
         <span className="text-muted-foreground">
           Served from {location.name}
         </span>
-      );
-    default:
-      return <span className="text-muted-foreground">Local build</span>;
-  }
+      )}
+      {cid ? <KeyText label="CID" value={cid} /> : null}
+    </>
+  );
 }
 
 function GatewayMenu({ location }: { location: BuildLocation }) {

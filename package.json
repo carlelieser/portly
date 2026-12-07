@@ -14,7 +14,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "relay": "docker compose -f relay/compose.yaml up"
+    "relay": "docker compose -f relay/compose.yaml up",
+    "release": "pnpm build && node --env-file-if-exists=.env.deploy scripts/deploy/deploy.ts",
+    "release:dry": "pnpm build && node scripts/deploy/deploy.ts --dry-run"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
@@ -47,6 +49,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@ardrive/turbo-sdk": "^2.2.0",
+    "@ensdomains/content-hash": "^3.2.0",
     "@playwright/test": "^1.65.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
@@ -57,7 +61,9 @@
     "@types/ws": "^8.18.2",
     "@vitejs/plugin-react": "^6.3.0",
     "fake-indexeddb": "^6.2.9",
+    "ipfs-car": "^3.1.0",
     "jsdom": "^31.0.1",
+    "multiformats": "^14.0.8",
     "oxlint": "^1.94.0",
     "prettier": "^3.10.2",
     "prettier-plugin-tailwindcss": "^0.8.1",
