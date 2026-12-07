@@ -14,7 +14,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "relay": "docker compose -f relay/compose.yaml up"
+    "relay": "docker compose -f relay/compose.yaml up",
+    "release": "pnpm build && node --env-file-if-exists=.env.deploy scripts/deploy/deploy.ts",
+    "release:dry": "pnpm build && node scripts/deploy/deploy.ts --dry-run"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
