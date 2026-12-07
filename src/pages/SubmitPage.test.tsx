@@ -117,6 +117,7 @@ describe("SubmitPage", () => {
 
     const preview = screen.getByTestId("report-preview");
     expect(within(preview).getByText("Sonic Mania")).toBeInTheDocument();
+    expect(within(preview).getByText("You")).toBeInTheDocument();
     expect(within(preview).getByText("github.com")).toBeInTheDocument();
     expect(
       screen.getByText("portly:v1:sonic-mania:switch:sonic-mania-decomp"),
@@ -165,6 +166,8 @@ describe("SubmitPage", () => {
 
     expect(await screen.findByText("Report published")).toBeInTheDocument();
     expect(screen.getAllByLabelText("Accepted")).toHaveLength(3);
+    const preview = screen.getByTestId("report-preview");
+    expect(await within(preview).findByText(/^npub1/)).toBeInTheDocument();
     expect(transport.published).toHaveLength(1);
     await vi.waitFor(() =>
       expect(store.getSnapshot().reports[0]?.game).toBe("Sonic Mania"),

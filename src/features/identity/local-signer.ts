@@ -33,9 +33,15 @@ export class LocalSigner implements Signer {
   readonly kind = "local";
   private readonly keyStore: KeyStore;
   private secretKey: Promise<Uint8Array> | null = null;
+  private readonly listeners = new Set<() => void>();
 
   constructor(keyStore: KeyStore) {
     this.keyStore = keyStore;
+  }
+
+  subscribe(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
   }
 
   async existingPublicKey(): Promise<string | null> {
@@ -64,6 +70,7 @@ export class LocalSigner implements Signer {
     if (existing) return existing;
     const created = generateSecretKey();
     await this.keyStore.save(created);
+    this.listeners.forEach((listener) => listener());
     return created;
   }
 }

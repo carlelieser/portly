@@ -24,17 +24,21 @@ export function useIdentity(): IdentityState {
   const [state, setState] = useState<IdentityState>({ status: "loading" });
   useEffect(() => {
     let isCurrent = true;
-    service.identity().then(
-      (identity) => isCurrent && setState({ status: "ready", identity }),
-      (error: unknown) =>
-        isCurrent &&
-        setState({
-          status: "error",
-          message: `Couldn't load your identity: ${String(error)}`,
-        }),
-    );
+    const load = () =>
+      service.identity().then(
+        (identity) => isCurrent && setState({ status: "ready", identity }),
+        (error: unknown) =>
+          isCurrent &&
+          setState({
+            status: "error",
+            message: `Couldn't load your identity: ${String(error)}`,
+          }),
+      );
+    void load();
+    const unsubscribe = service.subscribe(() => void load());
     return () => {
       isCurrent = false;
+      unsubscribe();
     };
   }, [service]);
   return state;

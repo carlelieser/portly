@@ -19,6 +19,10 @@ export class IdentityService {
     this.findExtension = findExtension;
   }
 
+  subscribe(listener: () => void): () => void {
+    return this.localSigner.subscribe(listener);
+  }
+
   signer(): Signer {
     const extension = this.findExtension();
     return extension ? new ExtensionSigner(extension) : this.localSigner;

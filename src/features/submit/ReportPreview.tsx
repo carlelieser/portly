@@ -11,6 +11,8 @@ import { draftPortId, previewReport, type ReportDraft } from "./report-draft";
 
 const UNKNOWN_AUTHOR = "0".repeat(64);
 
+const NEW_AUTHOR = <span className="text-xs text-muted-foreground">You</span>;
+
 function useLocalPubkey(): string | null {
   const state = useIdentity();
   if (state.status !== "ready") return null;
@@ -44,6 +46,7 @@ export function ReportPreview() {
       >
         <ReportCardBody
           report={previewReport(draft, pubkey ?? UNKNOWN_AUTHOR)}
+          author={pubkey ? undefined : NEW_AUTHOR}
         />
         <BorderBeam size={80} duration={8} />
       </div>
