@@ -3,6 +3,12 @@ import type { NostrEvent } from "nostr-tools/pure";
 import { normalizeURL } from "nostr-tools/utils";
 
 import { parseReportEvent, type Report } from "@/features/reports/report-event";
+import {
+  isPublished,
+  publishToRelays,
+  type PublishTransport,
+  type RelayOutcome,
+} from "@/features/publish/relay-publisher";
 import { APP_TAG, REPORT_KIND } from "@/features/reports/schema";
 
 import type { ReportCache } from "./report-cache";
@@ -21,7 +27,7 @@ export interface FeedSnapshot {
   cacheIssue: string | null;
 }
 
-export interface RelayTransport {
+export interface RelayTransport extends PublishTransport {
   subscribeMany(
     relays: string[],
     filter: Filter,
@@ -98,6 +104,20 @@ export class FeedStore {
       () => clearInterval(statusTimer),
     ];
     return () => this.stop();
+  }
+
+  async publish(
+    event: NostrEvent,
+    onOutcome: (outcome: RelayOutcome) => void,
+  ): Promise<RelayOutcome[]> {
+    const { relays, transport } = this.options;
+    const outcomes = await publishToRelays(
+      event,
+      { relays, transport },
+      onOutcome,
+    );
+    if (isPublished(outcomes)) this.ingest(event);
+    return outcomes;
   }
 
   stop(): void {

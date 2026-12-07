@@ -17,10 +17,22 @@ export class FakeTransport implements RelayTransport {
   handlers: Handlers | null = null;
   isClosed = false;
   connected = new Map<string, boolean>();
+  published: NostrEvent[] = [];
+  answers: Array<string | Error> = [];
 
   subscribeMany(_relays: string[], _filter: unknown, handlers: Handlers) {
     this.handlers = handlers;
     return { close: () => (this.isClosed = true) };
+  }
+
+  publish(relays: string[], event: NostrEvent): Promise<string>[] {
+    this.published.push(event);
+    return relays.map((_url, i) => {
+      const answer = this.answers[i] ?? "";
+      return answer instanceof Error
+        ? Promise.reject(answer)
+        : Promise.resolve(answer);
+    });
   }
 
   listConnectionStatus(): Map<string, boolean> {
