@@ -1,5 +1,8 @@
 import type { FeedSnapshot } from "@/features/feed/feed-store";
-import type { Preferences } from "@/features/preferences/preferences";
+import type {
+  Preferences,
+  Subscription,
+} from "@/features/preferences/preferences";
 import type { Report } from "@/features/reports/report-event";
 
 export interface Curation {
@@ -63,5 +66,30 @@ export function moderateFeed(
     reports: feed.reports.filter(isShown),
     history: feed.history.filter(isShown),
     liveReports: feed.liveReports.filter(isShown),
+  };
+}
+
+/** Adds or refreshes a subscription; refreshes only while still subscribed. */
+export function saveSubscription(
+  preferences: Preferences,
+  { subscription, isNew }: { subscription: Subscription; isNew: boolean },
+): Preferences {
+  const others = preferences.subscriptions.filter(
+    (list) => list.pubkey !== subscription.pubkey,
+  );
+  const isSubscribed = others.length < preferences.subscriptions.length;
+  if (!isNew && !isSubscribed) return preferences;
+  return { ...preferences, subscriptions: [...others, subscription] };
+}
+
+export function removeSubscription(
+  preferences: Preferences,
+  pubkey: string,
+): Preferences {
+  return {
+    ...preferences,
+    subscriptions: preferences.subscriptions.filter(
+      (list) => list.pubkey !== pubkey,
+    ),
   };
 }

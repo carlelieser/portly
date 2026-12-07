@@ -12,6 +12,8 @@ import {
   effectiveCuration,
   isUnfiltered,
   moderateFeed,
+  removeSubscription,
+  saveSubscription,
   setStanding,
   standing,
 } from "./curation";
@@ -110,5 +112,28 @@ describe("moderateFeed", () => {
     expect(moderated.reports).toEqual([mine]);
     expect(moderated.history).toEqual([mine]);
     expect(moderated.liveReports).toEqual([]);
+  });
+});
+
+describe("subscriptions", () => {
+  const list = subscription({ muted: [BOB] });
+
+  it("adds a new subscription and removes it", () => {
+    const added = saveSubscription(DEFAULT_PREFERENCES, {
+      subscription: list,
+      isNew: true,
+    });
+
+    expect(added.subscriptions).toEqual([list]);
+    expect(removeSubscription(added, CAROL).subscriptions).toEqual([]);
+  });
+
+  it("doesn't resubscribe when a refresh lands after unsubscribing", () => {
+    expect(
+      saveSubscription(DEFAULT_PREFERENCES, {
+        subscription: list,
+        isNew: false,
+      }),
+    ).toBe(DEFAULT_PREFERENCES);
   });
 });
