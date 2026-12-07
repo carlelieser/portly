@@ -22,6 +22,8 @@ import {
 } from "@/components/ui/terminal";
 import { WordRotate } from "@/components/ui/word-rotate";
 import { Button } from "@/components/ui/button";
+import { PORT_STATUSES } from "@/features/reports/status";
+import { StatusBadge } from "@/features/reports/StatusBadge";
 
 const SAMPLE_GAMES = [
   "Sonic Mania",
@@ -206,5 +208,19 @@ export function TerminalEffects() {
       <AnimatedSpan>✔ https://bafy…x3k.ipfs.dweb.link</AnimatedSpan>
       <AnimatedSpan>✔ https://portly.eth.limo</AnimatedSpan>
     </Terminal>
+  );
+}
+
+export function StatusBadges() {
+  return (
+    <div className="space-y-3">
+      {(["sm", "lg"] as const).map((size) => (
+        <div key={size} className="flex flex-wrap gap-2">
+          {PORT_STATUSES.map((status) => (
+            <StatusBadge key={status} status={status} size={size} />
+          ))}
+        </div>
+      ))}
+    </div>
   );
 }
