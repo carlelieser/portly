@@ -75,17 +75,22 @@ const named = (max: number) =>
     (value) => slugify(value) !== "",
     "Must contain letters or numbers",
   );
+const blankAsAbsent = (value: unknown) =>
+  typeof value === "string" && value.trim() === "" ? undefined : value;
 const optionalText = (max: number) =>
-  z.string().trim().max(max, `At most ${max} characters`).optional();
+  z.preprocess(
+    blankAsAbsent,
+    z.string().trim().max(max, `At most ${max} characters`).optional(),
+  );
 
 export const reportInputSchema = z
   .object({
     game: named(LIMITS.game),
-    platform: z.enum(PLATFORMS),
+    platform: z.enum(PLATFORMS, "Choose a platform"),
     platformName: optionalText(LIMITS.platformName),
     project: named(LIMITS.project),
-    projectType: z.enum(PROJECT_TYPES),
-    status: z.enum(PORT_STATUSES),
+    projectType: z.enum(PROJECT_TYPES, "Choose a project type"),
+    status: z.enum(PORT_STATUSES, "Choose a status"),
     title: trimmed(LIMITS.title),
     link: z
       .string()

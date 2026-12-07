@@ -12,7 +12,12 @@ const RELAYS = ["wss://one.example", "wss://two.example"];
 
 function setup(cache = new MemoryCache()) {
   const transport = new FakeTransport();
-  const store = new FeedStore({ relays: RELAYS, transport, cache });
+  const store = new FeedStore({
+    relays: RELAYS,
+    transport,
+    cache,
+    minPowBits: 0,
+  });
   const stop = store.start();
   return { store, transport, cache, stop };
 }
@@ -151,5 +156,32 @@ describe("FeedStore", () => {
     stop();
 
     expect(transport.isClosed).toBe(true);
+  });
+
+  it("adds a published report to the feed once enough relays accept it", async () => {
+    const { store, transport } = setup();
+    transport.eose();
+    const report = signedReport();
+
+    await store.publish(report, () => {});
+    await settle();
+
+    expect(transport.published).toEqual([report]);
+    expect(store.getSnapshot().reports.map((r) => r.id)).toEqual([report.id]);
+  });
+
+  it("leaves the feed unchanged when relays reject the report", async () => {
+    const { store, transport } = setup();
+    transport.eose();
+    transport.answers = [new Error("blocked"), ""];
+
+    const outcomes = await store.publish(signedReport(), () => {});
+    await settle();
+
+    expect(outcomes[0]).toMatchObject({
+      status: "rejected",
+      message: "blocked",
+    });
+    expect(store.getSnapshot().reports).toEqual([]);
   });
 });

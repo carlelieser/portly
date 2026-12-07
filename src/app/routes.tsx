@@ -3,6 +3,7 @@ import type { RouteObject } from "react-router";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { PlaceholderPage } from "@/pages/PlaceholderPage";
 import { ReportsPage } from "@/pages/ReportsPage";
+import { SubmitPage } from "@/pages/SubmitPage";
 
 import { AppShell } from "./AppShell";
 import { LANDING_PAGE, PLACEHOLDER_PAGES } from "./navigation";
@@ -13,6 +14,7 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <PlaceholderPage spec={LANDING_PAGE} /> },
       { path: "reports", element: <ReportsPage /> },
+      { path: "submit", element: <SubmitPage /> },
       ...PLACEHOLDER_PAGES.map((spec) => ({
         path: spec.path,
         element: <PlaceholderPage spec={spec} />,

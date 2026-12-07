@@ -1,20 +1,26 @@
 import {
   finalizeEvent,
   generateSecretKey,
+  getPublicKey,
   type NostrEvent,
 } from "nostr-tools/pure";
 import WebSocket from "ws";
 
-import { MOCK_RELAY_PORT } from "./relay-port";
+import { E2E_POW_BITS, MOCK_RELAY_PORT } from "./relay-port";
+import { mineEvent } from "../src/features/pow/pow";
 import { buildReportEvent } from "../src/features/reports/report-event";
 import type { ReportInput } from "../src/features/reports/schema";
 import { VALID_REPORT } from "../src/features/reports/testing/report-fixtures";
 
 export function signedReport(changes: Partial<ReportInput>): NostrEvent {
-  return finalizeEvent(
-    buildReportEvent({ ...VALID_REPORT, ...changes }),
-    generateSecretKey(),
+  const secretKey = generateSecretKey();
+  const template = buildReportEvent({ ...VALID_REPORT, ...changes });
+  const mined = mineEvent(
+    { ...template, pubkey: getPublicKey(secretKey) },
+    E2E_POW_BITS,
   );
+  if (!mined) throw new Error("Mining stopped before finding a nonce");
+  return finalizeEvent(mined, secretKey);
 }
 
 export function publish(event: NostrEvent): Promise<void> {
