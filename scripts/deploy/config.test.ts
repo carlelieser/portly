@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+
+import { readDeployConfig } from "./config.ts";
+
+describe("readDeployConfig", () => {
+  it("defaults to no targets beyond the printed ENS value", () => {
+    expect(readDeployConfig({})).toEqual({
+      siteDir: "dist",
+      ensName: "portly.eth",
+      kubo: undefined,
+      pinningServices: [],
+      origins: [],
+      arweaveJwkPath: undefined,
+      dnslinkDomain: undefined,
+      cloudflare: undefined,
+    });
+  });
+
+  it("reads every target", () => {
+    const config = readDeployConfig({
+      KUBO_API_URL: "http://127.0.0.1:5001",
+      KUBO_API_AUTH: "Basic abc",
+      PINNING_SERVICES: JSON.stringify([
+        {
+          name: "pinata",
+          endpoint: "https://api.pinata.cloud/psa",
+          token: "t",
+        },
+      ]),
+      IPFS_ORIGINS: "/dns4/a/tcp/4001/p2p/x,/dns4/b/tcp/4001/p2p/y",
+      ARWEAVE_JWK_PATH: "wallet.json",
+      DNSLINK_DOMAIN: "portly.example",
+      CLOUDFLARE_ZONE_ID: "zone",
+      CLOUDFLARE_API_TOKEN: "token",
+    });
+
+    expect(config.kubo).toEqual({
+      apiUrl: "http://127.0.0.1:5001",
+      authorization: "Basic abc",
+    });
+    expect(config.pinningServices).toHaveLength(1);
+    expect(config.origins).toHaveLength(2);
+    expect(config.cloudflare).toEqual({ zoneId: "zone", token: "token" });
+  });
+
+  it("rejects malformed pinning services", () => {
+    expect(() =>
+      readDeployConfig({ PINNING_SERVICES: '[{"name":"x"}]' }),
+    ).toThrow("PINNING_SERVICES must be a JSON array");
+  });
+
+  it("rejects half a Cloudflare setup", () => {
+    expect(() => readDeployConfig({ CLOUDFLARE_ZONE_ID: "zone" })).toThrow(
+      "Set both CLOUDFLARE_ZONE_ID and CLOUDFLARE_API_TOKEN",
+    );
+  });
+});
