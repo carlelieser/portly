@@ -15,6 +15,7 @@ import {
 import { LatestMarquee } from "@/features/landing/LatestMarquee";
 import { Mirrors } from "@/features/landing/Mirrors";
 import { StatsStrip } from "@/features/landing/StatsStrip";
+import { usePageMeta } from "@/features/seo/use-page-meta";
 
 function Reveal({ children }: { children: ReactNode }) {
   return (
@@ -25,6 +26,7 @@ function Reveal({ children }: { children: ReactNode }) {
 }
 
 export function LandingPage() {
+  usePageMeta({ title: "Community game port tracker" });
   const feed = useFeed();
   const isUnreachable =
     !feed.isLoading && feed.relays.every((relay) => !relay.isConnected);

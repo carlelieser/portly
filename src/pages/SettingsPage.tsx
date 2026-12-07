@@ -16,6 +16,7 @@ import { AppearanceSettings } from "@/features/settings/AppearanceSettings";
 import { CurationSettings } from "@/features/settings/CurationSettings";
 import { IdentitySettings } from "@/features/settings/IdentitySettings";
 import { RelaySettings } from "@/features/settings/RelaySettings";
+import { usePageMeta } from "@/features/seo/use-page-meta";
 
 interface SettingsTab {
   value: string;
@@ -58,6 +59,11 @@ function LoadIssue() {
 }
 
 export function SettingsPage() {
+  usePageMeta({
+    title: "Settings",
+    description:
+      "Your key, relays, curation lists, and appearance, saved in this browser.",
+  });
   const [searchParams, setSearchParams] = useSearchParams();
   const requested = searchParams.get("tab");
   const tab =

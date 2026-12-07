@@ -25,6 +25,7 @@ import { ReportPreview } from "@/features/submit/ReportPreview";
 import { UnsavedChangesDialog } from "@/features/submit/UnsavedChangesDialog";
 import { usePublishReport } from "@/features/submit/use-publish-report";
 import type { ReportInput } from "@/features/reports/schema";
+import { usePageMeta } from "@/features/seo/use-page-meta";
 
 function MobilePreview() {
   return (
@@ -51,6 +52,11 @@ interface SubmitPageProps {
 }
 
 export function SubmitPage(props: SubmitPageProps) {
+  usePageMeta({
+    title: "Submit a report",
+    description:
+      "Report a community port's status, what changed, and what still breaks. No account needed.",
+  });
   const [searchParams] = useSearchParams();
   return <SubmitForm key={searchParams.toString()} {...props} />;
 }

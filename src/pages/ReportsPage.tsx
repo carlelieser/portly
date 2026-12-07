@@ -16,8 +16,14 @@ import { LiveStrip } from "@/features/feed/LiveStrip";
 import { ReportsBanner } from "@/features/feed/ReportsBanner";
 import { summarizePorts } from "@/features/feed/report-index";
 import { UnfilteredNotice } from "@/features/feed/UnfilteredNotice";
+import { usePageMeta } from "@/features/seo/use-page-meta";
 
 export function ReportsPage() {
+  usePageMeta({
+    title: "Reports",
+    description:
+      "Browse every tracked community game port by platform and status, with the latest report for each.",
+  });
   const feed = useFeed();
   const [searchParams, setSearchParams] = useSearchParams();
   const filters = useMemo(

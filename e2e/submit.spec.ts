@@ -15,7 +15,9 @@ test("publishes a report and shows it in the feed", async ({ page }) => {
   await page.getByPlaceholder("Search or type a game").fill(game);
   await page.keyboard.press("Escape");
   await choose(page, "Platform", "Linux");
-  await page.getByLabel("Project", { exact: true }).fill("e2e-port");
+  await page
+    .getByRole("textbox", { name: "Project", exact: true })
+    .fill("e2e-port");
   await choose(page, "Project type", "Source port");
   await choose(page, "Status", "In progress");
   await page

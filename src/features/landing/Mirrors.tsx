@@ -1,20 +1,42 @@
 import { Check } from "lucide-react";
+import type { ReactNode } from "react";
 
 import {
   AnimatedSpan,
   Terminal,
   TypingAnimation,
 } from "@/components/ui/terminal";
+import { ProtocolLink } from "@/components/ProtocolLink";
 import { servedCid } from "@/features/build/build-location";
 import { useBuildLocation } from "@/features/build/use-build-location";
 import { useMirrors } from "@/features/build/use-mirrors";
 
 import { mirrorScript, type ScriptLine } from "./mirror-script";
 
-const POINTS = [
-  "The app is a static bundle on IPFS and Arweave, addressed by its content hash.",
-  "Reports live on independent Nostr relays, not on a Portly server.",
-  "Anyone can pin a copy and serve it from their own gateway or domain.",
+const POINTS: { id: string; content: ReactNode }[] = [
+  {
+    id: "bundle",
+    content: (
+      <>
+        The app is a static bundle on <ProtocolLink name="IPFS" /> and{" "}
+        <ProtocolLink name="Arweave" />, addressed by its content hash.
+      </>
+    ),
+  },
+  {
+    id: "relays",
+    content: (
+      <>
+        Reports live on independent <ProtocolLink name="Nostr" /> relays, not on
+        a Portly server.
+      </>
+    ),
+  },
+  {
+    id: "pin",
+    content:
+      "Anyone can pin a copy and serve it from their own gateway or domain.",
+  },
 ];
 
 function useMirrorScript(): ScriptLine[] {
@@ -45,12 +67,12 @@ export function Mirrors() {
         </h2>
         <ul className="space-y-3">
           {POINTS.map((point) => (
-            <li key={point} className="flex gap-3 text-muted-foreground">
+            <li key={point.id} className="flex gap-3 text-muted-foreground">
               <Check
                 className="mt-0.5 size-5 shrink-0 text-primary"
                 aria-hidden="true"
               />
-              {point}
+              <span>{point.content}</span>
             </li>
           ))}
         </ul>

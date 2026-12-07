@@ -8,6 +8,9 @@ import { portDetails } from "@/features/port/port-details";
 import { PortSkeleton } from "@/features/port/PortSkeleton";
 import { PortView } from "@/features/port/PortView";
 import { UnknownPort } from "@/features/port/UnknownPort";
+import { usePageMeta } from "@/features/seo/use-page-meta";
+
+import { portMeta } from "./port-meta";
 
 export function PortPage() {
   const { id = "" } = useParams();
@@ -18,6 +21,7 @@ export function PortPage() {
     [id, reports, history, trusted],
   );
   const isOffline = !isLoading && relays.every((relay) => !relay.isConnected);
+  usePageMeta(portMeta(details));
   if (details) return <PortView details={details} isOffline={isOffline} />;
   if (isLoading) return <PortSkeleton />;
   if (isOffline) return <NoRelays />;

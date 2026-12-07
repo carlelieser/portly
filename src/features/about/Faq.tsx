@@ -1,3 +1,6 @@
+import type { ReactNode } from "react";
+
+import { ProtocolLink } from "@/components/ProtocolLink";
 import {
   Accordion,
   AccordionContent,
@@ -7,11 +10,18 @@ import {
 
 import { ProseSection } from "./Prose";
 
-const QUESTIONS = [
+const QUESTIONS: { question: string; answer: ReactNode }[] = [
   {
     question: "Can Portly be taken down?",
-    answer:
-      "Not in one place. The app is a static bundle addressed by its content hash on IPFS and Arweave, and reports live on independent relays. A gateway or relay can drop it, but any copy anywhere keeps working, and anyone can make another.",
+    answer: (
+      <>
+        Not in one place. The app is a static bundle addressed by its content
+        hash on <ProtocolLink name="IPFS" /> and <ProtocolLink name="Arweave" />
+        , and reports live on independent <ProtocolLink name="Nostr" /> relays.
+        A gateway or relay can drop it, but any copy anywhere keeps working, and
+        anyone can make another.
+      </>
+    ),
   },
   {
     question: "Who decides what's shown?",
@@ -20,8 +30,13 @@ const QUESTIONS = [
   },
   {
     question: "Why do I need a key?",
-    answer:
-      "Your key signs your reports so others know they're yours and can't be altered. Portly creates one in your browser on your first report, or uses a Nostr browser extension if you have one.",
+    answer: (
+      <>
+        Your key signs your reports so others know they're yours and can't be
+        altered. Portly creates one in your browser on your first report, or
+        uses a <ProtocolLink name="Nostr" /> browser extension if you have one.
+      </>
+    ),
   },
   {
     question: "What if I lose my key?",

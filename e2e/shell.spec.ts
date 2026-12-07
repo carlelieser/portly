@@ -20,7 +20,11 @@ test("navigates between pages with hash routes", async ({ page }) => {
     page.getByRole("heading", { level: 1, name: "Reports" }),
   ).toBeVisible();
 
-  await page.getByRole("link", { name: "Settings" }).click();
+  // The footer links to Settings too; use the header button.
+  await page
+    .getByRole("banner")
+    .getByRole("link", { name: "Settings" })
+    .click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Settings" }),
   ).toBeVisible();
