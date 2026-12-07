@@ -41,7 +41,7 @@ visitors to the reports or the submit form. The only page with heavy Magic UI us
 │  ReportCard (lg size) with border-beam: most-updated port this week   → port page        │
 ├───────────────────────────── Mirrors ───────────────────────────────────────────────────┤
 │  Left: H2 "Can't be taken offline" + 3 bullet points                                     │
-│  Right: terminal → `ipfs://bafy…`, `https://<cid>.ipfs.dweb.link`, `portly.eth.limo`     │
+│  Right: terminal → `ipfs://bafy…`, `https://<cid>.ipfs.dweb.link`, `portlyapp.eth.limo`     │
 ├───────────────────────────── Guardrails ────────────────────────────────────────────────┤
 │  3 Cards: "Progress, not files" · "Your own game files required" · "Links to source only"│
 ├───────────────────────────── Final CTA ─────────────────────────────────────────────────┤

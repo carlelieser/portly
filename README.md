@@ -49,7 +49,7 @@ and fill in the targets you use:
    transaction ID.
 4. **DNSLink:** sets `_dnslink.<domain>` on Cloudflare, or prints the record to
    set by hand.
-5. **ENS:** prints the contenthash for `portly.eth` and a link to set it from
+5. **ENS:** prints the contenthash for `portlyapp.eth` and a link to set it from
    your wallet. The script never holds an Ethereum key.
 
 The summary lists the CID, the Arweave transaction, every step's outcome, and

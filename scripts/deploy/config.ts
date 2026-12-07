@@ -106,7 +106,7 @@ export function readDeployConfig(env: Env): DeployConfig {
   const kuboUrl = env.KUBO_API_URL;
   return {
     siteDir: env.SITE_DIR ?? "dist",
-    ensName: env.ENS_NAME ?? "portly.eth",
+    ensName: env.ENS_NAME ?? "portlyapp.eth",
     kubo: kuboUrl
       ? { apiUrl: kuboUrl, authorization: env.KUBO_API_AUTH }
       : undefined,

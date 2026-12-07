@@ -31,7 +31,7 @@ const { runDeploy } = await import("./run.ts");
 
 const BARE: DeployConfig = {
   siteDir: "dist",
-  ensName: "portly.eth",
+  ensName: "portlyapp.eth",
   remoteNodes: [],
   pinningServices: [],
   origins: [],

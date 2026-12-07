@@ -34,9 +34,9 @@ describe("detectBuildLocation", () => {
   });
 
   it("reads the ENS name from an eth.limo gateway", () => {
-    expect(detectBuildLocation("https://portly.eth.limo/")).toEqual({
+    expect(detectBuildLocation("https://portlyapp.eth.limo/")).toEqual({
       kind: "ens",
-      name: "portly.eth",
+      name: "portlyapp.eth",
     });
   });
 
@@ -64,7 +64,7 @@ describe("cidFromIpfsPath", () => {
 
   it("ignores missing and non-IPFS paths", () => {
     expect(cidFromIpfsPath(null)).toBeNull();
-    expect(cidFromIpfsPath("/ipns/portly.eth/")).toBeNull();
+    expect(cidFromIpfsPath("/ipns/portlyapp.eth/")).toBeNull();
     expect(cidFromIpfsPath("/ipfs/not-a-cid/")).toBeNull();
   });
 });
@@ -76,12 +76,12 @@ describe("mirrorsFor", () => {
     );
 
     expect(urls).toContain(`https://${CID}.ipfs.w3s.link`);
-    expect(urls).toContain("https://portly.eth.limo");
+    expect(urls).toContain("https://portlyapp.eth.limo");
   });
 
   it("falls back to the ENS address when the build location is unknown", () => {
     expect(mirrorsFor({ kind: "unknown" })).toEqual([
-      { label: "portly.eth.limo", url: "https://portly.eth.limo" },
+      { label: "portlyapp.eth.limo", url: "https://portlyapp.eth.limo" },
     ]);
   });
 
