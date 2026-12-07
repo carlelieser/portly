@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 
+import { ProtocolLink } from "@/components/ProtocolLink";
 import { RelayDiagram } from "@/features/landing/RelayDiagram";
 
 import { ProseSection } from "./Prose";
@@ -45,10 +46,10 @@ export function HowItWorksSection() {
       <h3 className="pt-2 text-lg font-semibold">Under the hood</h3>
       <RelayDiagram className="my-6 h-60 rounded-xl border" />
       <p>
-        Reports are Nostr events. Your browser sends each one to several
-        independent relays and reads from all of them, so any relay can
-        disappear without losing data. There's no Portly server, and the app
-        itself is a static page anyone can host.
+        Reports are <ProtocolLink name="Nostr" /> events. Your browser sends
+        each one to several independent relays and reads from all of them, so
+        any relay can disappear without losing data. There's no Portly server,
+        and the app itself is a static page anyone can host.
       </p>
     </ProseSection>
   );
@@ -59,8 +60,8 @@ export function Moderation() {
     <ProseSection title="Moderation">
       <p>
         Every visitor's app checks reports against the same rules: the schema,
-        the source-host list, a proof-of-work stamp, and a per-author rate
-        limit. Reports that fail are ignored.
+        the link rules, a proof-of-work stamp, and a per-author rate limit.
+        Reports that fail are ignored.
       </p>
       <p>
         Beyond that, <strong>you choose the filter</strong>. Trust authors whose
