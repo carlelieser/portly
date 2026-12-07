@@ -42,7 +42,7 @@ export function latestPerAuthor(reports: Report[]): Report[] {
   return [...latest.values()];
 }
 
-/** PLAN.md §5: the newest trusted report; with none trusted, the newest. */
+/** docs/architecture.md §4: the newest trusted report; with none trusted, the newest. */
 export function currentReport(
   reports: Report[],
   trusted: ReadonlySet<string> = NO_AUTHORS,

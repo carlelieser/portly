@@ -1,8 +1,12 @@
-# Portly — Project Plan
+# Architecture
 
 Portly is a decentralized tracker for community-driven game ports. Anyone can
 read and submit progress reports. No single host, registrar, or operator can
 remove the site or its data.
+
+This document covers how Portly works. The roadmap and decisions log are in
+[roadmap.md](roadmap.md), the UI in [design.md](design.md) and
+[pages.md](pages.md), and the release process in [releasing.md](releasing.md).
 
 ## 1. Goals and non-goals
 
@@ -36,7 +40,7 @@ remove the site or its data.
 
 - **Frontend:** a static SPA that never changes between data updates. It is redeployed only for code changes.
 - **Data:** signed Nostr events published to several independent relays. The browser queries all of them, merges and deduplicates the results, and computes the current state locally.
-- **Archive:** a scheduled job copies all valid reports to Arweave so data survives relay loss and can be re-seeded.
+- **Archive (planned):** a scheduled job copies all valid reports to Arweave so data survives relay loss and can be re-seeded.
 
 ## 3. Stack
 
@@ -147,13 +151,15 @@ All filtering happens in the client. Nothing is deleted centrally.
 
 ## 7. Relays
 
-- Default set of 6 public relays from different operators (`src/features/relays/relay-config.ts`); user-editable in settings (M7). A build can override the list with `VITE_RELAYS` (comma-separated), which development and E2E tests use.
+- Default set of 6 public relays from different operators (`src/features/relays/default-relays.ts`); user-editable in settings (M7). A build can override the list with `VITE_RELAYS` (comma-separated), which development and E2E tests use.
 - Writes go to every configured relay; a submit succeeds when at least 2 relays accept it.
 - Reads subscribe to every relay with `{ kinds: [30078], "#t": ["portly"] }`, merge by event ID, and keep the newest event per author and `d` tag (ties keep the lowest ID, per NIP-01). Loading ends when every relay sends EOSE or after 6 s.
 - Valid events are cached in IndexedDB and shown before relays respond, and when none are reachable.
 - Later milestone: run an own relay (`strfry`) that accepts only valid Portly events.
 
 ## 8. Archive
+
+Planned for M9; not built yet.
 
 - A scheduled GitHub Action runs daily: fetch all Portly events from the relays, validate them, and bundle new ones to Arweave via Turbo (tagged `App-Name: Portly`, `Schema: 1`).
 - Uploads under 100 KB are free, so the job writes small batches.
@@ -162,78 +168,22 @@ All filtering happens in the client. Nothing is deleted centrally.
 
 ## 9. Hosting and deployment
 
-- `npm run build` produces `dist/`, with relative asset paths and hash-based routing so it works under any gateway path.
-- A deploy script:
-  1. Pins `dist/` to 3 IPFS services (e.g. Pinata, Filebase, 4EVERLAND) and the own node.
-  2. Uploads `dist/` to Arweave and updates the ArNS name.
-  3. Updates the ENS contenthash and the `_dnslink` TXT record.
-  4. Prints the CID, Arweave TX ID, and every gateway URL.
-- The site footer lists the current CID, Arweave TX ID, and alternative gateways.
-- Later milestones: own IPFS gateway on a VPS and a `.onion` mirror.
+- `pnpm build` produces `dist/`, with relative asset paths and hash-based routing so it works under any gateway path.
+- `pnpm release` packs `dist/` into a CAR and publishes it:
+  1. Imports it into the own Kubo node, then uploads it to hosted Kubo-compatible RPCs (e.g. Filebase) and asks any configured pinning services to pin the CID.
+  2. Uploads `dist/` to Arweave through Turbo.
+  3. Announces the CID → Arweave transaction pair on Nostr, signed by the release key, so copies on IPFS can link to their Arweave twin (a build can't contain its own Arweave ID).
+  4. Sets the `_dnslink` TXT record when a domain is configured.
+  5. Prints the CID, the Arweave TX ID, every gateway URL, and the ENS contenthash to set from a wallet. The script never holds an Ethereum key.
+- The site detects where it is served from (IPFS gateway, ENS gateway, Arweave, or another domain), and the footer and About page list that build's CID or Arweave TX ID and its other gateways.
+- Later milestones: ArNS name, own IPFS gateway on a VPS, and a `.onion` mirror.
+
+See [releasing.md](releasing.md) for setup.
 
 ## 10. Legal guardrails
 
 - Track progress, never files. Enforced by the schema and the link-host allowlist.
 - Game names in plain text only; no logos, box art, or asset screenshots.
 - `requiresOriginalFiles` is mandatory.
-- An about page states what Portly is, what it isn't, and how list publishers respond to valid complaints.
+- The About page states what Portly is, that reports link to source code only, and how list publishers respond to valid complaints.
 - Get legal advice (fair-use lawyer or EFF) before public launch.
-
-## 11. Pages and design
-
-The design system (tokens, app shell, component inventory, motion rules) is in
-[DESIGN.md](DESIGN.md). Every page's layout, sections, components, and states
-are in [PAGES.md](PAGES.md).
-
-| Route        | Page     | Contents                                                                         |
-| ------------ | -------- | -------------------------------------------------------------------------------- |
-| `#/`         | Landing  | Pitch, live stats, latest-report marquee, how it works, mirrors, guardrails      |
-| `#/reports`  | Reports  | Feed of latest reports; filter by status, platform, project type; search by game |
-| `#/port/:id` | Port     | Current status, agreement, link, issues, history timeline                        |
-| `#/submit`   | Submit   | Form with live preview; PoW progress; per-relay publish results                  |
-| `#/settings` | Settings | Identity, relays, curation lists, appearance                                     |
-| `#/about`    | About    | Purpose, guardrails, FAQ, how to mirror, gateway list                            |
-
-**Setup:** `npx shadcn@latest init -t vite`, then `npx shadcn@latest add <component>`
-for shadcn components and `npx shadcn@latest add @magicui/<component>` for Magic UI.
-Magic UI documents Next.js only; its components are plain React, so M0 verifies
-each one used here builds and runs under Vite.
-
-## 12. Milestones
-
-| #   | Milestone     | Done when                                                                                                                                                 |
-| --- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| M0  | Scaffold      | Vite + React + TS app, Tailwind v4, shadcn/ui init, Magic UI components verified under Vite, lint/format/test setup, local relay in Docker, CI runs tests |
-| M1  | Design system | Theme tokens, fonts, status styles, app shell (header, nav, footer), routes with placeholder pages, light/dark themes                                     |
-| M2  | Schema        | Zod schema, event builder and parser, unit tests for valid and invalid reports                                                                            |
-| M3  | Read          | Reports feed from multiple relays with merge and dedup; IndexedDB cache; loading, empty, and error states                                                 |
-| M4  | Write         | Key generation and NIP-07, PoW in a Web Worker, submit page with preview and per-relay results                                                            |
-| M5  | Port pages    | Derived current status, agreement, history timeline                                                                                                       |
-| M6  | Landing       | Landing page with live stats, report marquee, how-it-works, mirrors, guardrails                                                                           |
-| M7  | Moderation    | Curation lists, mute/trust, rate limits, settings page                                                                                                    |
-| M8  | Deploy        | Deploy script for IPFS, Arweave, ENS, DNSLink; gateway-safe routing verified                                                                              |
-| M9  | Archive       | Daily Arweave export, archive fallback reads, re-seed script                                                                                              |
-| M10 | Hardening     | Own relay, own gateway, `.onion` mirror, multisig for the ENS name                                                                                        |
-
-## 13. Testing
-
-- **Unit:** schema validation, event build and parse round trips, derived-state rules, link allowlist.
-- **Integration:** feed store against a fake transport and cache; merge, dedup, and replaceable-event behavior.
-- **E2E (Playwright):** runs against an in-memory NIP-01 relay (`e2e/mock-relay.mjs`) that Playwright starts, so no Docker is needed locally or in CI. Covers: submit a report, see it on the reports feed, landing marquee, and port page; mute an author and see their reports disappear; each page's loading, empty, and error states render.
-- **Visual:** Playwright screenshots of every page at mobile and `lg`, light and dark, with reduced motion on.
-- **Gateway check:** load the built site under a subpath to verify relative paths and hash routing.
-
-## 14. Decisions
-
-| #   | Decision              | Outcome                                                                                                                                                                                                                                                                                                                                                                    |
-| --- | --------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | Event kind            | `30078` (NIP-78) now; propose a dedicated kind as a NIP once the schema is stable, then migrate                                                                                                                                                                                                                                                                            |
-| 2   | Current-status rule   | Newest report from a trusted author, falling back to newest valid report; agreement shown as a hint                                                                                                                                                                                                                                                                        |
-| 3   | Proof-of-work         | 16 bits; 20 bits for authors with fewer than 3 known reports                                                                                                                                                                                                                                                                                                               |
-| 4   | Default curation list | None. Lists are user-owned; subscribing to others' lists is opt-in                                                                                                                                                                                                                                                                                                         |
-| 5   | Platforms             | Fixed list plus `other` with a free-text name; new platforms ship in releases                                                                                                                                                                                                                                                                                              |
-| 6   | Names                 | Development and early testing on raw CID and gateway URLs. Before public launch: **`portlyapp.eth`** (served at `portlyapp.eth.limo`; `portly.eth` was already taken) as the canonical address, which registrars can't seize, and **an own domain with DNSLink** as the easy-to-share URL (domain to be chosen). ArNS deferred; the Arweave copy stays reachable by TX ID. |
-| 7   | Archive costs         | Batches stay under the 100 KB free tier                                                                                                                                                                                                                                                                                                                                    |
-| 8   | Brand                 | Lime accent (DESIGN.md §2); text wordmark with a simple geometric mark                                                                                                                                                                                                                                                                                                     |
-| 9   | Repo hosting          | GitHub, with GitHub Actions for CI and the archive job. Revisit decentralized hosting (Radicle, Nostr git, Codeberg mirrors) later                                                                                                                                                                                                                                         |
-| 10  | License               | MIT                                                                                                                                                                                                                                                                                                                                                                        |

@@ -32,7 +32,7 @@ export const PROJECT_TYPES = [
   "engine",
 ] as const;
 
-// Changed only by app releases; see PLAN.md §6.
+// Changed only by app releases; see docs/architecture.md §6.
 export const LINK_HOSTS = [
   "github.com",
   "gitlab.com",

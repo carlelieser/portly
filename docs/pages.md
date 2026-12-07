@@ -1,7 +1,7 @@
-# Portly — Page Specs
+# Page specs
 
 Layout, sections, components, and states for every route. Tokens, the app
-shell, and the component inventory are in [DESIGN.md](DESIGN.md). Wireframes
+shell, and the component inventory are in [design.md](design.md). Wireframes
 show the `lg` layout; mobile notes follow each one.
 
 Every data-backed page defines four states: **loading** (skeletons that match
@@ -18,12 +18,12 @@ visitors to the reports or the submit form. The only page with heavy Magic UI us
 ```
 ┌──────────────────────────── Hero (full-bleed, min-h-[80vh]) ────────────────────────────┐
 │  animated-grid-pattern background, radial fade mask                                      │
-│                    ( ✦ Decentralized · Open · Permanent )   ← animated-shiny-text pill    │
+│                   ( ✦ Community-run · Free · Open source )  ← animated-shiny-text pill    │
 │                 Community port progress,                                                 │
-│                 tracked for [Switch ▸ Linux ▸ Android]      ← word-rotate                 │
-│        No servers to seize. No company in the middle.        ← text-muted, max-w-xl       │
+│                 tracked for [Switch ▸ Linux ▸ Android]      ← dia-text-reveal             │
+│   See which ports are playable, what's broken, and what changed… ← text-muted, max-w-xl  │
 │               [ Browse ports ✦ ]   [ Submit a report ]                                    │
-│                 shimmer-button       button outline                                      │
+│                 rainbow-button       button secondary                                    │
 ├───────────────────────────── Stats strip (3 columns) ───────────────────────────────────┤
 │      1,284 ports tracked          9,032 reports          6 relays online                 │
 │      number-ticker                number-ticker          number-ticker + green dot       │
@@ -35,15 +35,13 @@ visitors to the reports or the submit form. The only page with heavy Magic UI us
 │ │ sample report JSON in a Card                  │ │ animated-beam: browser →  │           │
 │ └───────────────────────────────────────────────┘ │ 4 relay nodes → archive   │           │
 │ ┌──── Permanent archive ───┐ ┌──── You choose the filter (col-span-2) ────────┐           │
-│ │ Arweave copy, daily      │ │ trusted / muted list toggle mock               │           │
+│ │ Arweave copy (M9)        │ │ trusted / muted list toggle mock               │           │
 │ └──────────────────────────┘ └────────────────────────────────────────────────┘           │
 ├───────────────────────────── Featured port ─────────────────────────────────────────────┤
 │  ReportCard (lg size) with border-beam: most-updated port this week   → port page        │
 ├───────────────────────────── Mirrors ───────────────────────────────────────────────────┤
 │  Left: H2 "Can't be taken offline" + 3 bullet points                                     │
-│  Right: terminal → `ipfs://bafy…`, `https://<cid>.ipfs.dweb.link`, `portlyapp.eth.limo`     │
-├───────────────────────────── Guardrails ────────────────────────────────────────────────┤
-│  3 Cards: "Progress, not files" · "Your own game files required" · "Links to source only"│
+│  Right: terminal → `$ ipfs pin add <cid>` and the mirror URLs (IPFS, Arweave, ENS)      │
 ├───────────────────────────── Final CTA ─────────────────────────────────────────────────┤
 │  H2 "Know how a port is going?"   [ Submit a report ]                                    │
 └──────────────────────────────────────────────────────────────────────────────────────────┘
@@ -64,10 +62,10 @@ Purpose: browse and filter every port's current status.
 
 ```
 ┌───────────────────────────────────────────────────────────────────────────────────┐
-│ H1 "Reports"  ·  1,284 ports                               [ + Submit report ]    │
+│ Banner (full-bleed, meteors): H1 "Reports"                                       │
+│   1,284 ports tracked · 9,032 reports                      [ + Submit a report ]  │
 ├───────────────────────────────────────────────────────────────────────────────────┤
-│ FilterBar: [🔍 Search games…]  [All|Planned|In progress|Playable|Complete|Abandoned] │
-│            [Platform ▾] [Type ▾]                                    [Sort: Newest ▾] │
+│ FilterBar (centered, max-w-xl):  [🔍 Search games…]  [⚙ Filters ②]                │
 ├───────────────────────────────────────────────────────────────────────────────────┤
 │ ⓘ Unfiltered: you're seeing every valid report. [Set up filtering] [×]          │
 ├───────────────────────────────────────────────────────────────────────────────────┤
@@ -81,16 +79,16 @@ Purpose: browse and filter every port's current status.
 ```
 
 - **One card per port** (`d` tag), showing its derived current status. Clicking a card opens the port page.
-- **Filters** live in the URL query (`#/reports?status=playable&platform=switch&q=mania`) so views are shareable.
+- **Filters:** one button opens status, platform, type, and sort. On desktop it is a `DropdownMenu` with a submenu per group; on mobile a `Sheet` of `ToggleGroup`s. A badge counts active filters, and "Reset" clears them.
+- **Filter state** lives in the URL query (`#/reports?status=playable&platform=switch&q=mania`) so views are shareable.
 - **Unfiltered notice:** an `Alert` shown while the user trusts, mutes, and subscribes to nothing; links to Settings → Curation; dismissal persists.
 - **Sort:** Newest update, Most reports, Game A–Z.
 - **Pagination:** 24 cards, then "Load more" (no infinite scroll).
 - **Live strip:** new events arriving while the page is open; clicking one scrolls to or opens that port. Hidden when empty.
-- **Mobile:** status toggle group scrolls horizontally; platform, type, and sort move into a "Filters" `Sheet`.
 - **Loading:** 9 skeleton cards in the grid; filter bar enabled.
 - **Empty (filters match nothing):** `EmptyState` "No ports match these filters" + "Clear filters".
 - **Empty (no data at all):** `EmptyState` "No reports yet" + "Submit the first report".
-- **Error:** `ErrorState` "Couldn't reach any relay" + Retry + "Load from archive".
+- **Error:** `ErrorState` "Couldn't reach any relay" + Retry. "Load from archive" follows with M9.
 
 ---
 
@@ -135,8 +133,8 @@ Purpose: create or update a report quickly with no doubt about what gets publish
 ```
 ┌──────────────────────────────────────────┬───────────────────────────────────────┐
 │ H1 "Submit a report"                     │ Preview (sticky top-20)                │
-│ Alert: Progress and links to source only │ ReportCard exactly as it will appear   │
-│ — never game files.                      │ with border-beam                       │
+│                                          │ ReportCard exactly as it will appear   │
+│                                          │ with border-beam                       │
 │                                          │                                        │
 │ Section: Port                            │ Port ID                                │
 │  Game          [ combobox ▾ ]            │ portly:v1:sonic-mania:switch:…         │
@@ -178,12 +176,12 @@ Purpose: control identity, data sources, and filtering. Tabs persist in the URL
 (`#/settings?tab=relays`). Layout: H1, then `Tabs` with vertical tab list on `lg`
 (`grid-cols-[200px_1fr]`) and horizontal on mobile. Each section is a `Card`.
 
-| Tab            | Contents                                                                                                                                                                                                                                                                                                                                                                                                |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Identity**   | Current key (`KeyText`), source (local or NIP-07), profile name field; buttons: Export backup (`Dialog` showing `nsec` behind a reveal toggle + copy + warning), Import key (`Dialog`), Create new identity (`AlertDialog`: old key is lost unless backed up)                                                                                                                                           |
-| **Relays**     | Table-like list: URL, status dot, latency, read/write `Switch`es, remove; "Add relay" input validating `wss://`; "Reset to defaults"                                                                                                                                                                                                                                                                    |
-| **Curation**   | Your trusted and muted authors as lists of `AuthorChip` with remove (both start empty); "Subscribed lists": other people's published lists (`KeyText` + remove) with "Subscribe to a list" (`Dialog` to paste an npub, previewing its size before confirming); "Publish my lists" `Switch` to share your own lists for others to subscribe to; link-host allowlist shown read-only (built into the app) |
-| **Appearance** | Theme (`Select`: System, Light, Dark); "Reduce motion" `Switch` (overrides system)                                                                                                                                                                                                                                                                                                                      |
+| Tab            | Contents                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Identity**   | Current key (`KeyText`), source (local or NIP-07), profile name field; buttons: Export backup (`Dialog` showing `nsec` behind a reveal toggle + copy + warning), Import key (`Dialog`), Create new identity (`AlertDialog`: old key is lost unless backed up)                                                                                                                                                                                                                             |
+| **Relays**     | Table-like list: URL, status dot, latency, read/write `Switch`es, remove; "Add relay" input validating `wss://`; "Reset to defaults"                                                                                                                                                                                                                                                                                                                                                      |
+| **Curation**   | Your trusted and muted authors as lists of `AuthorChip` with remove (both start empty); "Subscribed lists": other people's published lists (`KeyText` + remove) with "Subscribe to a list" (`Dialog` to paste an npub, previewing its size before confirming) and "Browse lists" (`Dialog` of every list published to the relays, newest first); "Publish my lists" `Switch` to share your own lists for others to subscribe to; link-host allowlist shown read-only (built into the app) |
+| **Appearance** | Theme (`Select`: System, Light, Dark); "Reduce motion" `Switch` (overrides system); "Smooth cursor" `Switch` (on by default)                                                                                                                                                                                                                                                                                                                                                              |
 
 - Changes save immediately to localStorage (read synchronously, so filters and relays apply on first render) and show a `sonner` toast.
 - Not yet built: relay latency (SimplePool exposes no per-relay timing) and the profile name field (display names aren't fetched anywhere yet).
@@ -195,12 +193,11 @@ Purpose: control identity, data sources, and filtering. Tabs persist in the URL
 
 Single column, `max-w-3xl`, `text-base` prose, sections enter with `blur-fade`.
 
-1. **What Portly is** — a tracker for community port progress; one paragraph.
-2. **What Portly isn't** — no files, no ROMs, no assets; links to source only.
-3. **How it works** — the static diagram from the landing bento, plus a short explanation of signed reports, relays, and the archive.
-4. **Moderation** — curation lists, how to switch lists, how list publishers handle valid complaints.
-5. **Mirror it** (`id="mirror"`) — current CID, Arweave TX, gateway list (`KeyText` each), and steps to pin it yourself.
-6. **FAQ** — `Accordion`: "Can Portly be taken down?", "Who decides what's shown?", "Why do I need a key?", "What if I lose my key?", "Can I delete a report?".
+1. **What Portly is** — a tracker for community port progress; one paragraph, ending with the fact that reports link to source code only.
+2. **How it works** — the static diagram from the landing bento, plus a short explanation of signed reports, relays, and the archive.
+3. **Moderation** — curation lists, how to switch lists, how list publishers handle valid complaints.
+4. **Mirror it** (`id="mirror"`) — current CID or Arweave TX (`KeyText`), the gateway list (including the Arweave copy once its release announcement is found), and steps to pin it yourself.
+5. **FAQ** — `Accordion`: "Can Portly be taken down?", "Who decides what's shown?", "Why do I need a key?", "What if I lose my key?", "Can I delete a report?".
 
 ---
 
