@@ -1,7 +1,7 @@
 import { Copy } from "lucide-react";
-import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
+import { copyToClipboard } from "@/lib/copy-to-clipboard";
 import { shortenKey } from "@/lib/shorten-key";
 import {
   Tooltip,
@@ -12,17 +12,6 @@ import {
 interface KeyTextProps {
   label: string;
   value: string;
-}
-
-async function copyValue({ label, value }: KeyTextProps) {
-  try {
-    await navigator.clipboard.writeText(value);
-    toast.success(`${label} copied`);
-  } catch (error) {
-    toast.error(
-      `Couldn't copy ${label}: ${error instanceof Error ? error.message : "clipboard unavailable"}`,
-    );
-  }
 }
 
 export function KeyText({ label, value }: KeyTextProps) {
@@ -40,7 +29,7 @@ export function KeyText({ label, value }: KeyTextProps) {
         size="icon"
         className="size-6"
         aria-label={`Copy ${label}`}
-        onClick={() => void copyValue({ label, value })}
+        onClick={() => void copyToClipboard(label, value)}
       >
         <Copy className="size-3" />
       </Button>
