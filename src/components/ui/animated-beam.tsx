@@ -100,9 +100,14 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
       updatePath();
     });
 
-    // Observe the container element
-    if (containerRef.current) {
-      resizeObserver.observe(containerRef.current);
+    // Observe the container and both endpoints, so the path follows either
+    // end when it changes size without the container resizing.
+    for (const element of [
+      containerRef.current,
+      fromRef.current,
+      toRef.current,
+    ]) {
+      if (element) resizeObserver.observe(element);
     }
 
     // Call the updatePath initially to set the initial path
