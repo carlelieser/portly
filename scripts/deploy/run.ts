@@ -1,3 +1,4 @@
+import { announceRelease } from "./announce.ts";
 import { uploadToArweave } from "./arweave.ts";
 import type { DeployConfig } from "./config.ts";
 import { importToKubo, pinRemotely } from "./ipfs.ts";
@@ -58,6 +59,35 @@ function dnslinkSkipReason(config: DeployConfig, cid: string): string | null {
   return `no Cloudflare token; set TXT ${record.name} to "${record.content}"`;
 }
 
+function announceSkipReason(
+  config: DeployConfig,
+  arweaveTxId: string | undefined,
+): string | null {
+  if (!config.releaseKeyPath) return "RELEASE_NOSTR_KEY_PATH not set";
+  return arweaveTxId ? null : "no Arweave upload to announce";
+}
+
+/** Tells copies on IPFS where their Arweave twin is. */
+function announceStep(
+  config: DeployConfig,
+  cid: string,
+  arweaveTxId: string | undefined,
+): Promise<StepResult> {
+  return runStep(
+    "Announce: Nostr",
+    announceSkipReason(config, arweaveTxId),
+    async () => {
+      const accepted = await announceRelease(
+        cid,
+        arweaveTxId!,
+        config.releaseKeyPath!,
+        config.releaseRelays,
+      );
+      return `${accepted} of ${config.releaseRelays.length} relays accepted`;
+    },
+  );
+}
+
 /** Packs the site and runs every configured deploy step. */
 export async function runDeploy(config: DeployConfig): Promise<DeploySummary> {
   const site = await packSite(config.siteDir);
@@ -74,6 +104,7 @@ export async function runDeploy(config: DeployConfig): Promise<DeploySummary> {
       return `manifest ${arweaveTxId}`;
     },
   );
+  const announce = await announceStep(config, site.cid, arweaveTxId);
   const dnslink = await runStep(
     "DNSLink",
     dnslinkSkipReason(config, site.cid),
@@ -87,6 +118,6 @@ export async function runDeploy(config: DeployConfig): Promise<DeploySummary> {
     cid: site.cid,
     ensName: config.ensName,
     arweaveTxId,
-    steps: [...ipfs, arweave, dnslink],
+    steps: [...ipfs, arweave, announce, dnslink],
   };
 }

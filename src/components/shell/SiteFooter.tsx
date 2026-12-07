@@ -9,11 +9,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-  mirrorsFor,
-  servedCid,
-  type BuildLocation,
-} from "@/features/build/build-location";
+import { servedCid, type BuildLocation } from "@/features/build/build-location";
+import { useMirrors } from "@/features/build/use-mirrors";
 
 function BuildId({ location }: { location: BuildLocation }) {
   if (location.kind === "arweave") {
@@ -36,6 +33,7 @@ function BuildId({ location }: { location: BuildLocation }) {
 }
 
 function GatewayMenu({ location }: { location: BuildLocation }) {
+  const mirrors = useMirrors(location);
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -44,7 +42,7 @@ function GatewayMenu({ location }: { location: BuildLocation }) {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">
-        {mirrorsFor(location).map((mirror) => (
+        {mirrors.map((mirror) => (
           <DropdownMenuItem key={mirror.url} asChild>
             <a href={mirror.url} rel="noopener noreferrer">
               {mirror.label}

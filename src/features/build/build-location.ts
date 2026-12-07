@@ -102,7 +102,14 @@ function ipfsMirrors(cid: string): Mirror[] {
   ];
 }
 
-export function mirrorsFor(location: BuildLocation): Mirror[] {
+/**
+ * Gateways serving this build. `arweaveTwin` is the Arweave upload of the same
+ * build, which a copy on IPFS learns from the release announcement.
+ */
+export function mirrorsFor(
+  location: BuildLocation,
+  arweaveTwin: string | null = null,
+): Mirror[] {
   if (location.kind === "arweave") {
     return [
       { label: "arweave.net", url: `https://arweave.net/${location.txId}` },
@@ -115,5 +122,9 @@ export function mirrorsFor(location: BuildLocation): Mirror[] {
     ];
   }
   const cid = servedCid(location);
-  return cid ? ipfsMirrors(cid) : [ENS_MIRROR];
+  if (!cid) return [ENS_MIRROR];
+  const twin: Mirror[] = arweaveTwin
+    ? [{ label: "arweave.net", url: `https://arweave.net/${arweaveTwin}` }]
+    : [];
+  return [...ipfsMirrors(cid), ...twin];
 }

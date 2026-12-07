@@ -25,7 +25,9 @@ export class FakeTransport implements RelayTransport {
   answers: Array<string | Error> = [];
 
   subscribeMany(_relays: string[], filter: Filter, handlers: Handlers) {
-    const isFeed = filter.kinds?.includes(REPORT_KIND) === true;
+    // The feed asks for reports by topic; other queries share the kind.
+    const isFeed =
+      filter.kinds?.includes(REPORT_KIND) === true && "#t" in filter;
     if (!isFeed) {
       this.queries.push({ filter, handlers });
       return { close: () => {} };

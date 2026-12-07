@@ -112,4 +112,16 @@ describe("mirrorsFor", () => {
 
     expect(urls).toContain(`https://ipfs.io/ipfs/${CID}/`);
   });
+
+  it("adds the Arweave upload of the same build once it's known", () => {
+    const urls = mirrorsFor({ kind: "ipfs", cid: CID }, TX_ID).map(
+      (mirror) => mirror.url,
+    );
+
+    expect(urls).toContain(`https://arweave.net/${TX_ID}`);
+  });
+
+  it("ignores an Arweave upload when the CID is unknown", () => {
+    expect(mirrorsFor({ kind: "unknown" }, TX_ID)).toHaveLength(1);
+  });
 });

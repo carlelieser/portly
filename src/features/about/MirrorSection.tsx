@@ -1,10 +1,7 @@
 import { KeyText } from "@/components/KeyText";
-import {
-  mirrorsFor,
-  servedCid,
-  type BuildLocation,
-} from "@/features/build/build-location";
+import { servedCid, type BuildLocation } from "@/features/build/build-location";
 import { useBuildLocation } from "@/features/build/use-build-location";
+import { useMirrors } from "@/features/build/use-mirrors";
 
 import { ProseSection } from "./Prose";
 
@@ -31,11 +28,12 @@ const PIN_STEPS = [
 
 export function MirrorSection() {
   const location = useBuildLocation();
+  const mirrors = useMirrors(location);
   return (
     <ProseSection id="mirror" title="Mirror it">
       <BuildIdentifier location={location} />
       <ul className="space-y-2" aria-label="Gateways">
-        {mirrorsFor(location).map((mirror) => (
+        {mirrors.map((mirror) => (
           <li key={mirror.url}>
             <a
               href={mirror.url}
