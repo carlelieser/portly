@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AuthorChip } from "@/features/reports/AuthorChip";
 import { shortNpub } from "@/features/reports/npub";
+import { formatCount } from "@/lib/format-count";
 
 interface AuthorListProps {
   label: string;
@@ -20,7 +21,7 @@ export function AuthorList({
   return (
     <section className="space-y-2">
       <h3 className="text-sm font-medium">
-        {label} ({pubkeys.length})
+        {label} ({formatCount(pubkeys.length)})
       </h3>
       {pubkeys.length === 0 ? (
         <p className="text-sm text-muted-foreground">{emptyHint}</p>

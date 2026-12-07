@@ -3,10 +3,7 @@ import { Link } from "react-router";
 
 import { Button } from "@/components/ui/button";
 import { Meteors } from "@/components/ui/meteors";
-
-function countLabel(count: number, one: string, other: string): string {
-  return `${count} ${count === 1 ? one : other}`;
-}
+import { countLabel } from "@/lib/format-count";
 
 interface ReportsBannerProps {
   portCount: number;
