@@ -39,7 +39,9 @@ export function ReportPreview() {
   const portId = draftPortId(draft);
   return (
     <section aria-label="Preview" className="space-y-4">
-      <h2 className="text-sm font-medium text-muted-foreground">Preview</h2>
+      <h2 className="hidden text-sm font-medium text-muted-foreground lg:block">
+        Preview
+      </h2>
       <div
         className={`relative overflow-hidden ${REPORT_CARD_CLASSES}`}
         data-testid="report-preview"
