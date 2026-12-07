@@ -29,6 +29,7 @@ pnpm dev
 | `pnpm relay`       | Run a local Nostr relay at `ws://localhost:7777` (Docker) |
 | `pnpm release`     | Build and deploy to IPFS, Arweave, and DNSLink            |
 | `pnpm release:dry` | Build and print the CID and records, publishing nothing   |
+| `pnpm release:key` | Create the release key that announces Arweave uploads     |
 
 To read from a specific relay during development, set `VITE_RELAYS`, e.g.
 `VITE_RELAYS=ws://localhost:7777 pnpm dev` with `pnpm relay` running.
@@ -47,9 +48,13 @@ and fill in the targets you use:
    Filebase need a paid plan for that).
 3. **Arweave:** uploads the site through Turbo and returns the manifest
    transaction ID.
-4. **DNSLink:** sets `_dnslink.<domain>` on Cloudflare, or prints the record to
+4. **Announce:** signs a Nostr event with the release key
+   (`RELEASE_NOSTR_KEY_PATH`) linking the CID to the Arweave transaction, so
+   copies on IPFS can list their Arweave twin. Create the key once with
+   `pnpm release:key`; its public key is built into the app.
+5. **DNSLink:** sets `_dnslink.<domain>` on Cloudflare, or prints the record to
    set by hand.
-5. **ENS:** prints the contenthash for `portlyapp.eth` and a link to set it from
+6. **ENS:** prints the contenthash for `portlyapp.eth` and a link to set it from
    your wallet. The script never holds an Ethereum key.
 
 The summary lists the CID, the Arweave transaction, every step's outcome, and

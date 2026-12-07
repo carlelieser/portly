@@ -3,6 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { DEFAULT_RELAYS } from "../../src/features/relays/default-relays.ts";
 import { readDeployConfig } from "./config.ts";
 
 describe("readDeployConfig", () => {
@@ -15,6 +16,8 @@ describe("readDeployConfig", () => {
       pinningServices: [],
       origins: [],
       arweaveJwkPath: undefined,
+      releaseKeyPath: undefined,
+      releaseRelays: [...DEFAULT_RELAYS],
       dnslinkDomain: undefined,
       cloudflare: undefined,
     });
@@ -87,5 +90,20 @@ describe("readDeployConfig", () => {
     expect(config.arweaveJwkPath).toBe(
       path.join(homedir(), "keys/wallet.json"),
     );
+  });
+
+  it("reads the release key and its relays", () => {
+    const config = readDeployConfig({
+      RELEASE_NOSTR_KEY_PATH: "~/keys/release.key",
+      RELEASE_RELAYS: "wss://a.example, wss://b.example",
+    });
+
+    expect(config.releaseKeyPath).toBe(
+      path.join(homedir(), "keys/release.key"),
+    );
+    expect(config.releaseRelays).toEqual([
+      "wss://a.example",
+      "wss://b.example",
+    ]);
   });
 });

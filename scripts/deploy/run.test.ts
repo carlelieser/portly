@@ -18,10 +18,12 @@ const pinRemotely = vi.fn(async (service: { name: string }) => {
 });
 const uploadToArweave = vi.fn(async () => "tx123");
 const setDnslink = vi.fn(async () => {});
+const announceRelease = vi.fn(async () => 2);
 
 vi.mock("./pack.ts", () => ({ packSite }));
 vi.mock("./ipfs.ts", () => ({ importToKubo, pinRemotely }));
 vi.mock("./arweave.ts", () => ({ uploadToArweave }));
+vi.mock("./announce.ts", () => ({ announceRelease }));
 vi.mock("./names.ts", async (original) => ({
   ...(await original<typeof import("./names.ts")>()),
   setDnslink,
@@ -35,6 +37,7 @@ const BARE: DeployConfig = {
   remoteNodes: [],
   pinningServices: [],
   origins: [],
+  releaseRelays: ["wss://a.example", "wss://b.example"],
 };
 
 const FULL: DeployConfig = {
@@ -48,6 +51,7 @@ const FULL: DeployConfig = {
     { name: "filebase", endpoint: "https://b", token: "t" },
   ],
   arweaveJwkPath: "wallet.json",
+  releaseKeyPath: "release.key",
   dnslinkDomain: "portly.example",
   cloudflare: { zoneId: "z", token: "t" },
 };
@@ -63,6 +67,7 @@ describe("runDeploy", () => {
 
     expect(summary.cid).toBe("bafyroot");
     expect(summary.steps.map((step) => step.status)).toEqual([
+      "skipped",
       "skipped",
       "skipped",
       "skipped",
@@ -129,5 +134,35 @@ describe("runDeploy", () => {
     expect(dnslink?.detail).toContain(
       'set TXT _dnslink.portly.example to "dnslink=/ipfs/bafyroot"',
     );
+  });
+
+  it("announces the Arweave upload for this CID", async () => {
+    const summary = await runDeploy(FULL);
+
+    expect(announceRelease).toHaveBeenCalledWith(
+      "bafyroot",
+      "tx123",
+      "release.key",
+      FULL.releaseRelays,
+    );
+    const announce = summary.steps.find(
+      (step) => step.name === "Announce: Nostr",
+    );
+    expect(announce?.detail).toBe("2 of 2 relays accepted");
+  });
+
+  it("has nothing to announce when the Arweave upload fails", async () => {
+    uploadToArweave.mockRejectedValueOnce(new Error("no credits"));
+
+    const summary = await runDeploy(FULL);
+
+    const announce = summary.steps.find(
+      (step) => step.name === "Announce: Nostr",
+    );
+    expect(announce).toMatchObject({
+      status: "skipped",
+      detail: "no Arweave upload to announce",
+    });
+    expect(announceRelease).not.toHaveBeenCalled();
   });
 });

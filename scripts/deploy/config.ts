@@ -1,6 +1,8 @@
 import { homedir } from "node:os";
 import path from "node:path";
 
+import { configuredRelays } from "../../src/features/relays/default-relays.ts";
+
 /**
  * Deploy settings from environment variables. Every target is optional: the
  * deploy runs the steps whose settings are present and skips the rest.
@@ -41,6 +43,10 @@ export interface DeployConfig {
   /** Multiaddrs of nodes that hold the content, passed to pinning services. */
   origins: string[];
   arweaveJwkPath?: string;
+  /** Hex secret key that signs the release announcement on Nostr. */
+  releaseKeyPath?: string;
+  /** Relays that get the announcement. */
+  releaseRelays: string[];
   dnslinkDomain?: string;
   cloudflare?: CloudflareDns;
 }
@@ -114,6 +120,8 @@ export function readDeployConfig(env: Env): DeployConfig {
     pinningServices: parsePinningServices(env.PINNING_SERVICES),
     origins: (env.IPFS_ORIGINS ?? "").split(",").filter(Boolean),
     arweaveJwkPath: expandHome(env.ARWEAVE_JWK_PATH),
+    releaseKeyPath: expandHome(env.RELEASE_NOSTR_KEY_PATH),
+    releaseRelays: configuredRelays(env.RELEASE_RELAYS),
     dnslinkDomain: env.DNSLINK_DOMAIN,
     cloudflare: parseCloudflare(env),
   };

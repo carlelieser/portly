@@ -5,8 +5,9 @@ import {
   Terminal,
   TypingAnimation,
 } from "@/components/ui/terminal";
-import { mirrorsFor, servedCid } from "@/features/build/build-location";
+import { servedCid } from "@/features/build/build-location";
 import { useBuildLocation } from "@/features/build/use-build-location";
+import { useMirrors } from "@/features/build/use-mirrors";
 
 import { mirrorScript, type ScriptLine } from "./mirror-script";
 
@@ -18,7 +19,7 @@ const POINTS = [
 
 function useMirrorScript(): ScriptLine[] {
   const location = useBuildLocation();
-  const urls = mirrorsFor(location).map((mirror) => mirror.url);
+  const urls = useMirrors(location).map((mirror) => mirror.url);
   return mirrorScript(servedCid(location), urls);
 }
 
