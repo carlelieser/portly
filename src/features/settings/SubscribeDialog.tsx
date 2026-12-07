@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { fetchSubscription } from "@/features/curation/list-sync";
 import { useFeedStore } from "@/features/feed/feed-context";
 import type { Subscription } from "@/features/preferences/preferences";
+import { formatCount } from "@/lib/format-count";
 
 type Lookup =
   | { status: "idle" }
@@ -43,7 +44,8 @@ function LookupResult({ lookup }: { lookup: Lookup }) {
   const { trusted, muted } = lookup.subscription;
   return (
     <p className="text-sm" role="status">
-      This list trusts {trusted.length} and mutes {muted.length}{" "}
+      This list trusts {formatCount(trusted.length)} and mutes{" "}
+      {formatCount(muted.length)}{" "}
       {trusted.length + muted.length === 1 ? "author" : "authors"}.
     </p>
   );

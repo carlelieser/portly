@@ -14,6 +14,7 @@ import { useIdentity } from "@/features/identity/identity-context";
 import { usePreferences } from "@/features/preferences/preferences-context";
 import { shortNpub } from "@/features/reports/npub";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
+import { formatCount } from "@/lib/format-count";
 
 import { standing } from "./curation";
 import { useAuthorList, type AuthorList } from "./use-author-list";
@@ -74,7 +75,7 @@ function listSummary(list: AuthorList): string {
   // Shown only while subscribed: otherwise "none" is an empty state.
   if (list.status === "none") return "They no longer publish a list.";
   const { trusted, muted } = list.subscription;
-  return `Their list trusts ${trusted.length} and mutes ${muted.length}.`;
+  return `Their list trusts ${formatCount(trusted.length)} and mutes ${formatCount(muted.length)}.`;
 }
 
 function ListSection({ pubkey, list }: { pubkey: string; list: AuthorList }) {

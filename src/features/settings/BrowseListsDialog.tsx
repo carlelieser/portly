@@ -21,6 +21,7 @@ import {
 import { useSubscriptionActions } from "@/features/curation/use-subscription-actions";
 import { usePreferences } from "@/features/preferences/preferences-context";
 import { AuthorChip } from "@/features/reports/AuthorChip";
+import { formatCount } from "@/lib/format-count";
 
 function ListRow({ list }: { list: PublishedLists }) {
   const isSubscribed = usePreferences().subscriptions.some(
@@ -32,7 +33,8 @@ function ListRow({ list }: { list: PublishedLists }) {
       <div className="min-w-0 space-y-0.5">
         <AuthorChip pubkey={list.author} />
         <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
-          Trusts {list.trusted.length} · mutes {list.muted.length} · updated{" "}
+          Trusts {formatCount(list.trusted.length)} · mutes{" "}
+          {formatCount(list.muted.length)} · updated{" "}
           <RelativeTime timestamp={list.updatedAt} />
         </p>
       </div>

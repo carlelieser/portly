@@ -3,6 +3,7 @@ import type { PortSummary } from "@/features/feed/report-index";
 import { portPath } from "@/features/reports/paths";
 import { REPORT_CARD_CLASSES } from "@/features/reports/ReportCard";
 import { ReportCardBody } from "@/features/reports/ReportCardBody";
+import { countLabel } from "@/lib/format-count";
 
 export function FeaturedPort({ port }: { port: PortSummary }) {
   return (
@@ -15,9 +16,8 @@ export function FeaturedPort({ port }: { port: PortSummary }) {
           Most active this week
         </h2>
         <p className="text-muted-foreground">
-          {port.reportCount} {port.reportCount === 1 ? "report" : "reports"}{" "}
-          from {port.authorCount}{" "}
-          {port.authorCount === 1 ? "author" : "authors"}
+          {countLabel(port.reportCount, "report", "reports")} from{" "}
+          {countLabel(port.authorCount, "author", "authors")}
         </p>
       </div>
       <div

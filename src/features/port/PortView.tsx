@@ -2,6 +2,7 @@ import { CloudOff } from "lucide-react";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { formatCount } from "@/lib/format-count";
 
 import { AuthorReports } from "./AuthorReports";
 import { HistoryTimeline } from "./HistoryTimeline";
@@ -17,7 +18,7 @@ function PortTabs({ details }: { details: PortDetails }) {
         <TabsTrigger value="overview">Overview</TabsTrigger>
         <TabsTrigger value="history">History</TabsTrigger>
         <TabsTrigger value="reports">
-          Reports ({details.authorReports.length})
+          Reports ({formatCount(details.authorReports.length)})
         </TabsTrigger>
       </TabsList>
       <TabsContent value="overview" className="pt-4">

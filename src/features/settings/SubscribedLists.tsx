@@ -5,6 +5,7 @@ import { KeyText } from "@/components/KeyText";
 import { Button } from "@/components/ui/button";
 import type { Subscription } from "@/features/preferences/preferences";
 import { shortNpub } from "@/features/reports/npub";
+import { formatCount } from "@/lib/format-count";
 
 interface SubscribedListsProps {
   subscriptions: Subscription[];
@@ -31,7 +32,8 @@ export function SubscribedLists({
         >
           <KeyText label="List by" value={npubEncode(list.pubkey)} />
           <span className="flex items-center gap-2 text-muted-foreground">
-            {list.trusted.length} trusted · {list.muted.length} muted
+            {formatCount(list.trusted.length)} trusted ·{" "}
+            {formatCount(list.muted.length)} muted
             <Button
               variant="ghost"
               size="icon"
