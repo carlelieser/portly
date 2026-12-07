@@ -248,6 +248,6 @@ describe("appearance settings", () => {
 
     await user.click(screen.getByRole("switch", { name: "Smooth cursor" }));
 
-    expect(preferences.getSnapshot().smoothCursor).toBe(true);
+    expect(preferences.getSnapshot().smoothCursor).toBe(false);
   });
 });

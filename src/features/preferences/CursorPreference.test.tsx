@@ -46,8 +46,13 @@ describe("CursorPreference", () => {
     expect(root).not.toHaveClass("smooth-cursor");
   });
 
-  it("stays off by default", () => {
+  it("is on by default", () => {
     renderCursor({});
+    expect(root).toHaveClass("smooth-cursor");
+  });
+
+  it("stays off when switched off", () => {
+    renderCursor({ smoothCursor: false });
     expect(root).not.toHaveClass("smooth-cursor");
   });
 

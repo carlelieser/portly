@@ -24,7 +24,7 @@ export const preferencesSchema = z.object({
   relays: z.array(relaySettingSchema).nullable().default(null),
   publishLists: z.boolean().default(false),
   reduceMotion: z.boolean().default(false),
-  smoothCursor: z.boolean().default(false),
+  smoothCursor: z.boolean().default(true),
 });
 
 export type Preferences = z.infer<typeof preferencesSchema>;
