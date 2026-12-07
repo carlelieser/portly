@@ -1,0 +1,10 @@
+# Local Nostr relay for development and E2E tests: ws://localhost:7777
+services:
+  relay:
+    image: scsibug/nostr-rs-relay:latest
+    ports:
+      - "7777:8080"
+    volumes:
+      - ./config.toml:/usr/src/app/config.toml:ro
+    tmpfs:
+      - /usr/src/app/db
