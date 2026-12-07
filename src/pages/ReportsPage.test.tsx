@@ -141,4 +141,15 @@ describe("ReportsPage", () => {
       "true",
     );
   });
+
+  it("drops the unfiltered notice once the user filters", () => {
+    localStorage.setItem(
+      "portly:preferences",
+      JSON.stringify({ muted: ["b".repeat(64)] }),
+    );
+
+    renderReports();
+
+    expect(screen.queryByText(/Unfiltered/)).not.toBeInTheDocument();
+  });
 });

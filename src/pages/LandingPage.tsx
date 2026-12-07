@@ -1,6 +1,7 @@
 import { useMemo, type ReactNode } from "react";
 
 import { BlurFade } from "@/components/ui/blur-fade";
+import { useCuration } from "@/features/curation/use-curation";
 import { useFeed } from "@/features/feed/feed-context";
 import { FeaturedPort } from "@/features/landing/FeaturedPort";
 import { FinalCta } from "@/features/landing/FinalCta";
@@ -30,8 +31,12 @@ export function LandingPage() {
     !feed.isLoading && feed.relays.every((relay) => !relay.isConnected);
   const hasData = feed.reports.length > 0;
   const stats = useMemo(() => landingStats(feed), [feed]);
-  const ports = useMemo(() => latestPorts(feed), [feed]);
-  const featured = useMemo(() => featuredPort(feed), [feed]);
+  const { trusted } = useCuration();
+  const ports = useMemo(() => latestPorts(feed, trusted), [feed, trusted]);
+  const featured = useMemo(
+    () => featuredPort(feed, { trusted }),
+    [feed, trusted],
+  );
   const isMarqueeHidden = isUnreachable && !hasData;
 
   return (
