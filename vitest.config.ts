@@ -6,9 +6,25 @@ export default mergeConfig(
   viteConfig,
   defineConfig({
     test: {
-      environment: "jsdom",
-      setupFiles: ["./src/test/setup.ts"],
-      include: ["src/**/*.test.{ts,tsx}"],
+      projects: [
+        {
+          extends: true,
+          test: {
+            name: "app",
+            environment: "jsdom",
+            setupFiles: ["./src/test/setup.ts"],
+            include: ["src/**/*.test.{ts,tsx}"],
+          },
+        },
+        {
+          extends: true,
+          test: {
+            name: "scripts",
+            environment: "node",
+            include: ["scripts/**/*.test.ts"],
+          },
+        },
+      ],
     },
   }),
 );
