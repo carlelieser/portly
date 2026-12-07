@@ -41,7 +41,7 @@ function RelayWarnings({ relays }: { relays: RelaySetting[] }) {
   );
 }
 
-export function RelaySettings() {
+function useRelaySettings() {
   const { relays: saved } = usePreferences();
   const preferences = usePreferencesStore();
   const { relays: connections } = useFeed();
@@ -55,8 +55,18 @@ export function RelaySettings() {
     preferences.update((current) => ({ ...current, relays: next }));
     toast(message);
   };
-  const change = (relayChange: RelayChange) =>
-    save(applyRelayChange(relays, relayChange), "Relays updated");
+  return {
+    relays,
+    isCustom: saved !== null,
+    isConnected: (url: string) => connected.has(normalizeURL(url)),
+    change: (relayChange: RelayChange) =>
+      save(applyRelayChange(relays, relayChange), "Relays updated"),
+    reset: () => save(null, "Relays reset to defaults"),
+  };
+}
+
+export function RelaySettings() {
+  const { relays, isCustom, isConnected, change, reset } = useRelaySettings();
   return (
     <SettingsSection
       title="Relays"
@@ -68,7 +78,7 @@ export function RelaySettings() {
           <RelayRow
             key={relay.url}
             relay={relay}
-            isConnected={connected.has(normalizeURL(relay.url))}
+            isConnected={isConnected(relay.url)}
             onChange={change}
           />
         ))}
@@ -77,11 +87,7 @@ export function RelaySettings() {
         relays={relays}
         onAdd={(url) => change({ type: "add", url })}
       />
-      <Button
-        variant="ghost"
-        disabled={saved === null}
-        onClick={() => save(null, "Relays reset to defaults")}
-      >
+      <Button variant="ghost" disabled={!isCustom} onClick={reset}>
         Reset to defaults
       </Button>
     </SettingsSection>

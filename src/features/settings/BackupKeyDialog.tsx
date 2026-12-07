@@ -60,7 +60,7 @@ function BackupBody({ state }: { state: BackupState }) {
   return <BackupKey nsec={state.nsec} />;
 }
 
-export function BackupKeyDialog() {
+function useBackupKey() {
   const identity = useIdentityService();
   const [state, setState] = useState<BackupState>({ status: "loading" });
   const load = (isOpen: boolean) => {
@@ -77,6 +77,11 @@ export function BackupKeyDialog() {
         setState({ status: "error", message: errorMessage(error) }),
     );
   };
+  return { state, load };
+}
+
+export function BackupKeyDialog() {
+  const { state, load } = useBackupKey();
   return (
     <Dialog onOpenChange={load}>
       <DialogTrigger asChild>

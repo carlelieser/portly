@@ -49,22 +49,10 @@ function LookupResult({ lookup }: { lookup: Lookup }) {
   );
 }
 
-export function SubscribeDialog({
-  onSubscribe,
-}: {
-  onSubscribe: (subscription: Subscription) => void;
-}) {
+function useListLookup() {
   const store = useFeedStore();
-  const [isOpen, setIsOpen] = useState(false);
-  const [npub, setNpub] = useState("");
   const [lookup, setLookup] = useState<Lookup>({ status: "idle" });
-  const openChange = (open: boolean) => {
-    setIsOpen(open);
-    setNpub("");
-    setLookup({ status: "idle" });
-  };
-  const preview = async (event: FormEvent) => {
-    event.preventDefault();
+  const preview = async (npub: string) => {
     const pubkey = pubkeyFrom(npub);
     if (!pubkey) {
       setLookup({
@@ -84,59 +72,88 @@ export function SubscribeDialog({
           },
     );
   };
-  const confirm = () => {
-    if (lookup.status !== "found") return;
-    onSubscribe(lookup.subscription);
-    openChange(false);
+  const reset = () => setLookup({ status: "idle" });
+  return { lookup, preview, reset };
+}
+
+interface SubscribeFormProps {
+  onSubscribe: (subscription: Subscription) => void;
+}
+
+function SubscribeHeader() {
+  return (
+    <DialogHeader>
+      <DialogTitle>Subscribe to a list</DialogTitle>
+      <DialogDescription>
+        Use someone else's trusted and muted authors alongside your own. Your
+        own lists always win.
+      </DialogDescription>
+    </DialogHeader>
+  );
+}
+
+function SubscribeForm({ onSubscribe }: SubscribeFormProps) {
+  const [npub, setNpub] = useState("");
+  const { lookup, preview, reset } = useListLookup();
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void preview(npub);
   };
   return (
-    <Dialog open={isOpen} onOpenChange={openChange}>
+    <form onSubmit={submit} className="space-y-4">
+      <SubscribeHeader />
+      <Field data-invalid={lookup.status === "error" ? true : undefined}>
+        <FieldLabel htmlFor="subscribe-npub">Their public key</FieldLabel>
+        <div className="flex gap-2">
+          <Input
+            id="subscribe-npub"
+            placeholder="npub1…"
+            value={npub}
+            onChange={(event) => {
+              setNpub(event.target.value);
+              reset();
+            }}
+          />
+          <Button type="submit" variant="outline" disabled={npub.trim() === ""}>
+            Preview
+          </Button>
+        </div>
+        <LookupResult lookup={lookup} />
+      </Field>
+      <DialogFooter>
+        <Button
+          type="button"
+          disabled={lookup.status !== "found"}
+          onClick={() =>
+            lookup.status === "found" && onSubscribe(lookup.subscription)
+          }
+        >
+          Subscribe
+        </Button>
+      </DialogFooter>
+    </form>
+  );
+}
+
+export function SubscribeDialog({ onSubscribe }: SubscribeFormProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
         <Button variant="outline">
           <ListPlus /> Subscribe to a list
         </Button>
       </DialogTrigger>
       <DialogContent>
-        <form onSubmit={(event) => void preview(event)} className="space-y-4">
-          <DialogHeader>
-            <DialogTitle>Subscribe to a list</DialogTitle>
-            <DialogDescription>
-              Use someone else's trusted and muted authors alongside your own.
-              Your own lists always win.
-            </DialogDescription>
-          </DialogHeader>
-          <Field data-invalid={lookup.status === "error" ? true : undefined}>
-            <FieldLabel htmlFor="subscribe-npub">Their public key</FieldLabel>
-            <div className="flex gap-2">
-              <Input
-                id="subscribe-npub"
-                placeholder="npub1…"
-                value={npub}
-                onChange={(event) => {
-                  setNpub(event.target.value);
-                  setLookup({ status: "idle" });
-                }}
-              />
-              <Button
-                type="submit"
-                variant="outline"
-                disabled={npub.trim() === ""}
-              >
-                Preview
-              </Button>
-            </div>
-            <LookupResult lookup={lookup} />
-          </Field>
-          <DialogFooter>
-            <Button
-              type="button"
-              disabled={lookup.status !== "found"}
-              onClick={confirm}
-            >
-              Subscribe
-            </Button>
-          </DialogFooter>
-        </form>
+        {/* Remounts on open, so each visit starts empty. */}
+        {isOpen ? (
+          <SubscribeForm
+            onSubscribe={(subscription) => {
+              onSubscribe(subscription);
+              setIsOpen(false);
+            }}
+          />
+        ) : null}
       </DialogContent>
     </Dialog>
   );
