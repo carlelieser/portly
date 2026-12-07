@@ -22,11 +22,14 @@ pnpm dev
 | `pnpm dev`       | Start the Vite dev server                                 |
 | `pnpm build`     | Typecheck and build the static site to `dist/`            |
 | `pnpm test`      | Run unit tests (Vitest)                                   |
-| `pnpm test:e2e`  | Build, serve, and run E2E tests (Playwright)              |
+| `pnpm test:e2e`  | Build against a mock relay and run E2E tests (Playwright) |
 | `pnpm lint`      | Lint with oxlint                                          |
 | `pnpm format`    | Format with Prettier                                      |
 | `pnpm typecheck` | Typecheck with `tsc -b`                                   |
 | `pnpm relay`     | Run a local Nostr relay at `ws://localhost:7777` (Docker) |
+
+To read from a specific relay during development, set `VITE_RELAYS`, e.g.
+`VITE_RELAYS=ws://localhost:7777 pnpm dev` with `pnpm relay` running.
 
 ## License
 

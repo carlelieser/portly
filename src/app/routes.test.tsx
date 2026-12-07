@@ -3,6 +3,8 @@ import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { describe, expect, it } from "vitest";
 
+import { fakeFeedStore } from "@/features/feed/testing/fake-relays";
+
 import { LANDING_PAGE, NAV_ITEMS, PLACEHOLDER_PAGES } from "./navigation";
 import { Providers } from "./Providers";
 import { routes } from "./routes";
@@ -10,7 +12,7 @@ import { routes } from "./routes";
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
   return render(
-    <Providers>
+    <Providers feedStore={fakeFeedStore().store}>
       <RouterProvider router={router} />
     </Providers>,
   );

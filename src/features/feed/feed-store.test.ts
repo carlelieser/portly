@@ -1,0 +1,155 @@
+import { generateSecretKey } from "nostr-tools/pure";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { FeedStore } from "./feed-store";
+import {
+  FakeTransport,
+  MemoryCache,
+  signedReport,
+} from "./testing/fake-relays";
+
+const RELAYS = ["wss://one.example", "wss://two.example"];
+
+function setup(cache = new MemoryCache()) {
+  const transport = new FakeTransport();
+  const store = new FeedStore({ relays: RELAYS, transport, cache });
+  const stop = store.start();
+  return { store, transport, cache, stop };
+}
+
+async function settle() {
+  await vi.advanceTimersByTimeAsync(100);
+}
+
+describe("FeedStore", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("is loading until relays finish sending stored events", async () => {
+    const { store, transport } = setup();
+    transport.emit(signedReport());
+    await settle();
+    expect(store.getSnapshot().isLoading).toBe(true);
+
+    transport.eose();
+
+    expect(store.getSnapshot()).toMatchObject({
+      isLoading: false,
+      reports: [expect.anything()],
+    });
+  });
+
+  it("drops invalid events", async () => {
+    const { store, transport } = setup();
+    const tampered = { ...signedReport(), content: "{}" };
+
+    transport.emit(tampered);
+    transport.eose();
+
+    expect(store.getSnapshot().reports).toEqual([]);
+  });
+
+  it("deduplicates the same event from several relays", async () => {
+    const { store, transport } = setup();
+    const event = signedReport();
+
+    transport.emit(event);
+    transport.emit(event);
+    transport.eose();
+
+    expect(store.getSnapshot().reports).toHaveLength(1);
+  });
+
+  it("keeps only each author's newest report per port", async () => {
+    const { store, transport } = setup();
+    const secretKey = generateSecretKey();
+    transport.emit(
+      signedReport({
+        secretKey,
+        createdAt: 200,
+        changes: { status: "complete" },
+      }),
+    );
+    transport.emit(
+      signedReport({
+        secretKey,
+        createdAt: 100,
+        changes: { status: "in-progress" },
+      }),
+    );
+    transport.eose();
+
+    expect(store.getSnapshot().reports.map((report) => report.status)).toEqual([
+      "complete",
+    ]);
+  });
+
+  it("keeps reports from different authors on the same port", async () => {
+    const { store, transport } = setup();
+    transport.emit(signedReport());
+    transport.emit(signedReport());
+    transport.eose();
+
+    expect(store.getSnapshot().reports).toHaveLength(2);
+  });
+
+  it("lists reports that arrive after loading as live, newest first", async () => {
+    const { store, transport } = setup();
+    transport.eose();
+
+    transport.emit(signedReport({ changes: { game: "First" } }));
+    transport.emit(signedReport({ changes: { game: "Second" } }));
+    await settle();
+
+    expect(
+      store.getSnapshot().liveReports.map((report) => report.game),
+    ).toEqual(["Second", "First"]);
+    expect(store.getSnapshot().reports).toHaveLength(2);
+  });
+
+  it("shows cached reports before relays respond and caches new ones", async () => {
+    const cached = signedReport({ changes: { game: "Cached Game" } });
+    const { store, transport, cache } = setup(new MemoryCache([cached]));
+    await settle();
+    expect(store.getSnapshot().reports.map((report) => report.game)).toEqual([
+      "Cached Game",
+    ]);
+
+    const fresh = signedReport();
+    transport.emit(fresh);
+    await settle();
+
+    expect(cache.saved.map((event) => event.id)).toContain(fresh.id);
+  });
+
+  it("reports cache failures instead of hiding them", async () => {
+    const cache = new MemoryCache();
+    cache.failure = new Error("quota exceeded");
+    const { store } = setup(cache);
+    await settle();
+
+    expect(store.getSnapshot().cacheIssue).toBe(
+      "Couldn't read cached reports: quota exceeded",
+    );
+  });
+
+  it("tracks which relays are connected", async () => {
+    const { store, transport } = setup();
+    transport.connected.set("wss://one.example/", true);
+
+    await vi.advanceTimersByTimeAsync(2000);
+
+    expect(store.getSnapshot().relays).toEqual([
+      { url: "wss://one.example", isConnected: true },
+      { url: "wss://two.example", isConnected: false },
+    ]);
+  });
+
+  it("closes the subscription when stopped", () => {
+    const { transport, stop } = setup();
+
+    stop();
+
+    expect(transport.isClosed).toBe(true);
+  });
+});

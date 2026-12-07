@@ -1,0 +1,177 @@
+import type { Filter } from "nostr-tools/filter";
+import type { NostrEvent } from "nostr-tools/pure";
+import { normalizeURL } from "nostr-tools/utils";
+
+import { parseReportEvent, type Report } from "@/features/reports/report-event";
+import { APP_TAG, REPORT_KIND } from "@/features/reports/schema";
+
+import type { ReportCache } from "./report-cache";
+import { ReportIndex } from "./report-index";
+
+export interface RelayConnection {
+  url: string;
+  isConnected: boolean;
+}
+
+export interface FeedSnapshot {
+  isLoading: boolean;
+  reports: Report[];
+  liveReports: Report[];
+  relays: RelayConnection[];
+  cacheIssue: string | null;
+}
+
+export interface RelayTransport {
+  subscribeMany(
+    relays: string[],
+    filter: Filter,
+    handlers: {
+      onevent: (event: NostrEvent) => void;
+      oneose: () => void;
+      maxWait?: number;
+    },
+  ): { close: () => void };
+  listConnectionStatus(): Map<string, boolean>;
+}
+
+export interface FeedStoreOptions {
+  relays: string[];
+  transport: RelayTransport;
+  cache: ReportCache;
+}
+
+export const REPORT_FILTER: Filter = {
+  kinds: [REPORT_KIND],
+  "#t": [APP_TAG],
+  limit: 1000,
+};
+const MAX_WAIT_MS = 6000;
+const STATUS_POLL_MS = 2000;
+const EMIT_DELAY_MS = 50;
+const MAX_LIVE_REPORTS = 10;
+
+function describe(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+export class FeedStore {
+  private readonly index = new ReportIndex();
+  private readonly listeners = new Set<() => void>();
+  private snapshot: FeedSnapshot;
+  private emitTimer: ReturnType<typeof setTimeout> | null = null;
+  private stopHandlers: Array<() => void> = [];
+  private readonly options: FeedStoreOptions;
+
+  constructor(options: FeedStoreOptions) {
+    this.options = options;
+    this.snapshot = {
+      isLoading: true,
+      reports: [],
+      liveReports: [],
+      relays: options.relays.map((url) => ({ url, isConnected: false })),
+      cacheIssue: null,
+    };
+  }
+
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  };
+
+  getSnapshot = (): FeedSnapshot => this.snapshot;
+
+  start(): () => void {
+    void this.loadCache();
+    const subscription = this.options.transport.subscribeMany(
+      this.options.relays,
+      REPORT_FILTER,
+      {
+        onevent: (event) => this.ingest(event),
+        oneose: () => this.finishLoading(),
+        maxWait: MAX_WAIT_MS,
+      },
+    );
+    const statusTimer = setInterval(() => this.refreshRelays(), STATUS_POLL_MS);
+    this.stopHandlers = [
+      () => subscription.close(),
+      () => clearInterval(statusTimer),
+    ];
+    return () => this.stop();
+  }
+
+  stop(): void {
+    this.stopHandlers.forEach((handler) => handler());
+    this.stopHandlers = [];
+    if (this.emitTimer) clearTimeout(this.emitTimer);
+  }
+
+  private async loadCache(): Promise<void> {
+    try {
+      const events = await this.options.cache.load();
+      events.forEach((event) => this.addEvent(event));
+      this.scheduleEmit();
+    } catch (error) {
+      this.update({
+        cacheIssue: `Couldn't read cached reports: ${describe(error)}`,
+      });
+    }
+  }
+
+  private ingest(event: NostrEvent): void {
+    const report = this.addEvent(event);
+    if (!report) return;
+    void this.persist(event);
+    if (!this.snapshot.isLoading) {
+      this.update({
+        liveReports: [report, ...this.snapshot.liveReports].slice(
+          0,
+          MAX_LIVE_REPORTS,
+        ),
+      });
+    }
+    this.scheduleEmit();
+  }
+
+  private addEvent(event: NostrEvent): Report | null {
+    const result = parseReportEvent(event);
+    if (!result.ok) return null;
+    return this.index.add(result.report) ? result.report : null;
+  }
+
+  private async persist(event: NostrEvent): Promise<void> {
+    try {
+      await this.options.cache.save([event]);
+    } catch (error) {
+      this.update({ cacheIssue: `Couldn't cache reports: ${describe(error)}` });
+    }
+  }
+
+  private finishLoading(): void {
+    this.refreshRelays();
+    this.update({ isLoading: false, reports: this.index.reports() });
+  }
+
+  private refreshRelays(): void {
+    const status = this.options.transport.listConnectionStatus();
+    const relays = this.options.relays.map((url) => ({
+      url,
+      isConnected: status.get(normalizeURL(url)) === true,
+    }));
+    const hasChanged = relays.some(
+      (relay, i) => relay.isConnected !== this.snapshot.relays[i]?.isConnected,
+    );
+    if (hasChanged) this.update({ relays });
+  }
+
+  private scheduleEmit(): void {
+    this.emitTimer ??= setTimeout(() => {
+      this.emitTimer = null;
+      this.update({ reports: this.index.reports() });
+    }, EMIT_DELAY_MS);
+  }
+
+  private update(changes: Partial<FeedSnapshot>): void {
+    this.snapshot = { ...this.snapshot, ...changes };
+    this.listeners.forEach((listener) => listener());
+  }
+}

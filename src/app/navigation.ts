@@ -18,12 +18,6 @@ export interface PlaceholderPageSpec {
 
 export const PLACEHOLDER_PAGES: PlaceholderPageSpec[] = [
   {
-    path: "reports",
-    title: "Reports",
-    description: "Browse and filter every port's current status.",
-    milestone: "M3",
-  },
-  {
     path: "port/:id",
     title: "Port",
     description: "Everything known about one port and how it got there.",
