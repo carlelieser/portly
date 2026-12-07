@@ -39,6 +39,14 @@ export const EXAMPLE_HISTORY: HistoryEntry[] = [
   { status: "planned", title: "Decompilation started", when: "4 months ago" },
 ];
 
+// Three rows fit above the card text at every width.
+// The refused link sits in the middle, clear of the fade at the bottom.
+export const EXAMPLE_LINKS = [
+  { url: "git.starfall.dev/team/decomp", isAllowed: true },
+  { url: "files.example/starfall.zip", isAllowed: false },
+  { url: "github.com/example/starfall-decomp", isAllowed: true },
+];
+
 export interface ExampleAuthor {
   pubkey: string;
   standing: "trusted" | "muted" | "following";

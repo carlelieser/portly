@@ -1,4 +1,3 @@
-import { Badge } from "@/components/ui/badge";
 import {
   Field,
   FieldContent,
@@ -10,7 +9,6 @@ import { Switch } from "@/components/ui/switch";
 import { useCurationActions } from "@/features/curation/use-curation-actions";
 import { useSubscriptionActions } from "@/features/curation/use-subscription-actions";
 import { usePreferences } from "@/features/preferences/preferences-context";
-import { LINK_HOSTS } from "@/features/reports/schema";
 
 import { AuthorList } from "./AuthorList";
 import { BrowseListsDialog } from "./BrowseListsDialog";
@@ -54,20 +52,15 @@ function PublishListsField() {
   );
 }
 
-function LinkHosts() {
+function LinkRules() {
   return (
     <section className="space-y-2">
-      <h3 className="text-sm font-medium">Allowed source hosts</h3>
+      <h3 className="text-sm font-medium">Source link rules</h3>
       <p className="text-sm text-muted-foreground">
-        Built into Portly: reports linking anywhere else are dropped.
+        Built into Portly for everyone: links must use https:// and point to a
+        public website, not a local address or a game-file download. Reports
+        that break these rules are dropped.
       </p>
-      <div className="flex flex-wrap gap-1.5">
-        {LINK_HOSTS.map((host) => (
-          <Badge key={host} variant="secondary" className="font-mono">
-            {host}
-          </Badge>
-        ))}
-      </div>
     </section>
   );
 }
@@ -97,7 +90,7 @@ export function CurationSettings() {
       <Subscriptions />
       <PublishListsField />
       <Separator />
-      <LinkHosts />
+      <LinkRules />
     </SettingsSection>
   );
 }

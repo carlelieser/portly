@@ -4,6 +4,7 @@ import {
   ListChecks,
   UserCheck,
   VolumeX,
+  X,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -11,13 +12,13 @@ import { Identicon } from "@/components/Identicon";
 import { REPORT_CARD_CLASSES } from "@/features/reports/ReportCard";
 import { ReportCardBody } from "@/features/reports/ReportCardBody";
 import { shortNpub } from "@/features/reports/npub";
-import { LINK_HOSTS } from "@/features/reports/schema";
 import { StatusBadge } from "@/features/reports/StatusBadge";
 import { cn } from "@/lib/cn";
 
 import {
   EXAMPLE_AUTHORS,
   EXAMPLE_HISTORY,
+  EXAMPLE_LINKS,
   exampleReport,
   type ExampleAuthor,
 } from "./how-it-works-example";
@@ -66,22 +67,26 @@ export function HistoryExample() {
   );
 }
 
-// Three rows fit above the card text at every width.
-const SHOWN_HOSTS = LINK_HOSTS.slice(0, 3);
-
 export function SourceExample() {
   return (
     <ul className={cn(BACKDROP, "space-y-2")} aria-hidden="true">
-      {SHOWN_HOSTS.map((host) => (
+      {EXAMPLE_LINKS.map(({ url, isAllowed }) => (
         <li
-          key={host}
-          className="flex items-center justify-between rounded-lg border bg-background px-3 py-1.5 text-sm"
+          key={url}
+          className={cn(
+            "flex items-center justify-between gap-2 rounded-lg border bg-background px-3 py-1.5 text-sm",
+            !isAllowed && "text-muted-foreground",
+          )}
         >
-          <span className="flex items-center gap-2">
-            <ExternalLink className="size-3.5 text-muted-foreground" />
-            {host}
+          <span className="flex min-w-0 items-center gap-2">
+            <ExternalLink className="size-3.5 shrink-0 text-muted-foreground" />
+            <span className="truncate">{url}</span>
           </span>
-          <Check className="size-4 text-link" />
+          {isAllowed ? (
+            <Check className="size-4 shrink-0 text-link" />
+          ) : (
+            <X className="size-4 shrink-0 text-destructive" />
+          )}
         </li>
       ))}
     </ul>

@@ -21,8 +21,8 @@ listed in the site's footer.
 - **Hosted everywhere.** The app is a static build on IPFS and Arweave,
   addressed by its content hash, so anyone can pin and serve a copy.
 
-Portly tracks progress only. Reports link to source code on an allowlist of
-code hosts; Portly never hosts or links game files, ROMs, or assets.
+Portly tracks progress only. Reports link to a project's source, wherever
+it's hosted; links to game files, ROMs, or disc images are refused.
 
 ## Quick start
 

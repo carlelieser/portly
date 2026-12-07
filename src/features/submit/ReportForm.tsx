@@ -23,7 +23,7 @@ import { StatusPicker } from "./StatusPicker";
 
 function linkHostNote(value: string) {
   if (linkProblem(value.trim()) !== null)
-    return "GitHub, GitLab, Codeberg, or SourceHut";
+    return "Any https:// link to the project's source or page";
   return (
     <span className="inline-flex items-center gap-1">
       <Check className="size-3.5 text-status-complete" aria-hidden="true" />

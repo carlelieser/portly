@@ -96,18 +96,32 @@ describe("SubmitPage", () => {
     expect(publish).toBeEnabled();
   });
 
-  it("rejects links outside the allowed hosts when the field loses focus", async () => {
+  it("rejects game-file links when the field loses focus", async () => {
     const { user } = renderSubmit();
 
     await user.type(
       screen.getByLabelText("Source link"),
-      "https://mega.nz/file",
+      "https://files.example/game.nsp",
     );
     await user.tab();
 
     expect(
-      await screen.findByText(/Links must point to github.com/),
+      await screen.findByText(/not a file download \(\.nsp\)/),
     ).toBeInTheDocument();
+  });
+
+  it("accepts a self-hosted source link", async () => {
+    const { user } = renderSubmit();
+
+    await user.type(
+      screen.getByLabelText("Source link"),
+      "https://git.example.org/team/port",
+    );
+    await user.tab();
+
+    // Shown in the field hint and on the preview card.
+    expect(await screen.findAllByText("git.example.org")).toHaveLength(2);
+    expect(screen.queryByText(/Links must/)).not.toBeInTheDocument();
   });
 
   it("previews the report and its port ID as it is typed", async () => {
