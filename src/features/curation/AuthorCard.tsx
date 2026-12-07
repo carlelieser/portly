@@ -88,7 +88,7 @@ function ListSection({ pubkey, list }: { pubkey: string; list: AuthorList }) {
       <EmptyState
         Icon={ListX}
         title="No list yet"
-        hint="When they share who they trust and mute, you can subscribe here."
+        hint="When they share who they trust (or mute), you can subscribe here."
         isCompact
       />
     );
