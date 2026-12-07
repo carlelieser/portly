@@ -13,6 +13,7 @@ import { usePreferences } from "@/features/preferences/preferences-context";
 import { LINK_HOSTS } from "@/features/reports/schema";
 
 import { AuthorList } from "./AuthorList";
+import { BrowseListsDialog } from "./BrowseListsDialog";
 import { SettingsSection } from "./SettingsSection";
 import { SubscribeDialog } from "./SubscribeDialog";
 import { SubscribedLists } from "./SubscribedLists";
@@ -24,7 +25,10 @@ function Subscriptions() {
     <section className="space-y-2">
       <h3 className="text-sm font-medium">Subscribed lists</h3>
       <SubscribedLists subscriptions={subscriptions} onRemove={unsubscribe} />
-      <SubscribeDialog onSubscribe={subscribe} />
+      <div className="flex flex-wrap gap-2">
+        <BrowseListsDialog />
+        <SubscribeDialog onSubscribe={subscribe} />
+      </div>
     </section>
   );
 }

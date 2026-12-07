@@ -84,3 +84,32 @@ export function listsFromEvents(
   if (!trusted && !muted) return null;
   return { trusted: listedPubkeys(trusted), muted: listedPubkeys(muted) };
 }
+
+/** Every author's Portly lists, newest first: the directory's query. */
+export function directoryFilter(limit: number) {
+  return { kinds: [LIST_KIND], "#d": Object.values(LIST_D_TAGS), limit };
+}
+
+export interface PublishedLists extends CurationLists {
+  author: string;
+  /** When the author last changed either list, in seconds. */
+  updatedAt: number;
+}
+
+/**
+ * Groups relay events by author into each one's lists, newest first. Empty
+ * lists are left out: there's nothing to subscribe to.
+ */
+export function publishedLists(events: NostrEvent[]): PublishedLists[] {
+  const authors = [...new Set(events.map((event) => event.pubkey))];
+  return authors
+    .flatMap((author) => {
+      const lists = listsFromEvents(events, author);
+      if (!lists || lists.trusted.length + lists.muted.length === 0) return [];
+      const updatedAt = Math.max(
+        ...events.filter((e) => e.pubkey === author).map((e) => e.created_at),
+      );
+      return [{ author, updatedAt, ...lists }];
+    })
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+}
