@@ -66,7 +66,6 @@ export function PlatformPicker() {
               value={platform}
               title={PLATFORM_LABELS[platform]}
               icon={<PlatformIcon platform={platform} />}
-              className="items-center"
             />
           ))}
           <MorePlatforms value={value} onChange={onChange} />

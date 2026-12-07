@@ -57,6 +57,8 @@ export function ChoiceCard({
   className,
 }: ChoiceCardProps) {
   const id = useId();
+  // Title-only cards center their row; described cards align to the title.
+  const hasDescription = Boolean(description);
   return (
     <RadioGroupPrimitive.Item
       value={value}
@@ -65,12 +67,19 @@ export function ChoiceCard({
       className={cn(
         CHOICE_CARD_CLASSES,
         CHECKED_CLASSES,
-        "items-start gap-2.5 p-3",
+        "gap-2.5 p-3",
+        hasDescription ? "items-start" : "items-center",
         className,
       )}
     >
       {icon ? (
-        <span className="mt-0.5 shrink-0 [&_svg]:size-4" aria-hidden="true">
+        <span
+          className={cn(
+            "flex shrink-0 [&_svg]:size-4",
+            hasDescription && "mt-0.5",
+          )}
+          aria-hidden="true"
+        >
           {icon}
         </span>
       ) : null}
@@ -87,7 +96,12 @@ export function ChoiceCard({
           </span>
         ) : null}
       </span>
-      <RadioGroupPrimitive.Indicator className="absolute top-2.5 right-2.5">
+      <RadioGroupPrimitive.Indicator
+        className={cn(
+          "absolute right-2.5 flex",
+          hasDescription ? "top-2.5" : "top-1/2 -translate-y-1/2",
+        )}
+      >
         <CircleCheck className="size-4" aria-hidden="true" />
       </RadioGroupPrimitive.Indicator>
     </RadioGroupPrimitive.Item>
