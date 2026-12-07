@@ -70,6 +70,7 @@ export function MarkdownEditor(props: MarkdownEditorProps) {
           type="single"
           size="sm"
           spacing={0}
+          variant="outline"
           aria-label="Editor mode"
           value={mode}
           // A single toggle group clears on re-click; keep one mode selected.
