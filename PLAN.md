@@ -144,9 +144,10 @@ All filtering happens in the client. Nothing is deleted centrally.
 
 ## 7. Relays
 
-- Default set of 5–8 public relays chosen for uptime and different operators and jurisdictions; user-editable in settings.
+- Default set of 6 public relays from different operators (`src/features/relays/relay-config.ts`); user-editable in settings (M7). A build can override the list with `VITE_RELAYS` (comma-separated), which development and E2E tests use.
 - Writes go to every configured relay; a submit succeeds when at least 2 relays accept it.
-- Reads query every relay, merge by event ID, and keep the newest event per author and `d` tag.
+- Reads subscribe to every relay with `{ kinds: [30078], "#t": ["portly"] }`, merge by event ID, and keep the newest event per author and `d` tag (ties keep the lowest ID, per NIP-01). Loading ends when every relay sends EOSE or after 6 s.
+- Valid events are cached in IndexedDB and shown before relays respond, and when none are reachable.
 - Later milestone: run an own relay (`strfry`) that accepts only valid Portly events.
 
 ## 8. Archive
@@ -214,8 +215,8 @@ each one used here builds and runs under Vite.
 ## 13. Testing
 
 - **Unit:** schema validation, event build and parse round trips, derived-state rules, link allowlist.
-- **Integration:** relay pool against a local relay; merge, dedup, and replaceable-event behavior.
-- **E2E (Playwright):** submit a report, see it on the reports feed, landing marquee, and port page; mute an author and see their reports disappear; each page's loading, empty, and error states render.
+- **Integration:** feed store against a fake transport and cache; merge, dedup, and replaceable-event behavior.
+- **E2E (Playwright):** runs against an in-memory NIP-01 relay (`e2e/mock-relay.mjs`) that Playwright starts, so no Docker is needed locally or in CI. Covers: submit a report, see it on the reports feed, landing marquee, and port page; mute an author and see their reports disappear; each page's loading, empty, and error states render.
 - **Visual:** Playwright screenshots of every page at mobile and `lg`, light and dark, with reduced motion on.
 - **Gateway check:** load the built site under a subpath to verify relative paths and hash routing.
 
