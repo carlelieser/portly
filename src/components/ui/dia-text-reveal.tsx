@@ -55,7 +55,8 @@ function measureWidths(el: HTMLElement, texts: string[]) {
   el.parentElement!.appendChild(ghost);
   const widths = texts.map((t) => {
     ghost.textContent = t;
-    return ghost.getBoundingClientRect().width;
+    // Round up: a fractional width can clip the last glyph.
+    return Math.ceil(ghost.getBoundingClientRect().width);
   });
   ghost.remove();
   return widths;
@@ -166,7 +167,19 @@ export function DiaTextReveal({
   useEffect(() => {
     const el = spanRef.current;
     if (!el || !isMulti) return;
-    setMeasuredWidths(measureWidths(el, texts));
+    const measure = () => setMeasuredWidths(measureWidths(el, texts));
+    measure();
+    // Widths taken before the web font loads, or at another breakpoint's
+    // font size, are too narrow and cut the word off. Measure again then.
+    let active = true;
+    void document.fonts?.ready.then(() => {
+      if (active) measure();
+    });
+    window.addEventListener("resize", measure);
+    return () => {
+      active = false;
+      window.removeEventListener("resize", measure);
+    };
   }, [Array.isArray(text) ? text.join("\0") : text]);
 
   useEffect(() => {
