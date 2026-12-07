@@ -1,4 +1,4 @@
-import { useTheme } from "next-themes";
+import { useTheme } from "@/features/theme/theme-context";
 
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 
