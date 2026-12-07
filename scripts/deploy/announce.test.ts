@@ -9,10 +9,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const published: NostrEvent[] = [];
 const outcomes: Array<"ok" | "fail"> = [];
+const publishParams: unknown[] = [];
 vi.mock("nostr-tools/pool", () => ({
   SimplePool: class {
-    publish(relays: string[], event: NostrEvent) {
+    publish(relays: string[], event: NostrEvent, params?: unknown) {
       published.push(event);
+      publishParams.push(params);
       return relays.map((_, index) =>
         outcomes[index] === "fail"
           ? Promise.reject(new Error("blocked"))
@@ -23,7 +25,7 @@ vi.mock("nostr-tools/pool", () => ({
   },
 }));
 
-const { announceRelease } = await import("./announce.ts");
+const { announceRelease, RELAY_WAIT_MS } = await import("./announce.ts");
 
 const CID = "bafyroot";
 const TX = "k8uekYaihj-vVklNlHGkL4Obpq-B-iQNDrjuelM16d4";
@@ -39,6 +41,7 @@ async function keyFile(contents: string): Promise<string> {
 beforeEach(() => {
   published.length = 0;
   outcomes.length = 0;
+  publishParams.length = 0;
 });
 
 describe("announceRelease", () => {
@@ -53,6 +56,15 @@ describe("announceRelease", () => {
     expect(verifyEvent(event!)).toBe(true);
     expect(event!.pubkey).toBe(getPublicKey(secret));
     expect(event!.tags).toContainEqual(["arweave", TX]);
+  });
+
+  it("waits longer than the library default for slow relays to connect", async () => {
+    const file = await keyFile(bytesToHex(generateSecretKey()));
+
+    await announceRelease(CID, TX, file, RELAYS);
+
+    expect(publishParams).toEqual([{ maxWait: RELAY_WAIT_MS }]);
+    expect(RELAY_WAIT_MS).toBeGreaterThan(3_000);
   });
 
   it("counts only relays that accepted it", async () => {
