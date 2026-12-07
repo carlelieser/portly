@@ -1,10 +1,11 @@
 import { ArrowRight } from "lucide-react";
+import { useReducedMotionConfig } from "motion/react";
 import { Link } from "react-router";
 
-import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern";
 import { AnimatedShinyText } from "@/components/ui/animated-shiny-text";
 import { Button } from "@/components/ui/button";
 import { DiaTextReveal } from "@/components/ui/dia-text-reveal";
+import { Dither } from "@/components/ui/dither";
 import { RainbowButton } from "@/components/ui/rainbow-button";
 
 const HERO_ACTION_CLASSES = "h-12 w-full rounded-full px-8 text-base";
@@ -12,12 +13,17 @@ const HERO_ACTION_CLASSES = "h-12 w-full rounded-full px-8 text-base";
 const HERO_PLATFORMS = ["Switch", "Linux", "Android", "the web", "macOS"];
 
 export function Hero() {
+  // Dither follows only the system setting; this also honors the app's.
+  const reduceMotion = useReducedMotionConfig();
   return (
     <section className="relative -mx-4 flex min-h-[70vh] flex-col items-center justify-center gap-6 overflow-hidden px-4 text-center md:min-h-[80vh]">
-      <AnimatedGridPattern
-        numSquares={30}
-        maxOpacity={0.12}
-        className="[mask-image:radial-gradient(500px_circle_at_center,white,transparent)]"
+      <Dither
+        pattern="waves"
+        colors="var(--muted-foreground)"
+        intensity={0.75}
+        speed={reduceMotion ? 0 : 1}
+        aria-hidden="true"
+        className="absolute inset-0 opacity-30 [mask-image:radial-gradient(ellipse_at_center,white,transparent_75%)]"
       />
       <div className="relative rounded-full border bg-background/60 px-4 py-1 text-sm backdrop-blur">
         <AnimatedShinyText>
