@@ -4,8 +4,8 @@ import { Link, useNavigate } from "react-router";
 import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern";
 import { AnimatedShinyText } from "@/components/ui/animated-shiny-text";
 import { Button } from "@/components/ui/button";
+import { DiaTextReveal } from "@/components/ui/dia-text-reveal";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
-import { WordRotate } from "@/components/ui/word-rotate";
 
 const HERO_PLATFORMS = ["Switch", "Linux", "Android", "the web", "macOS"];
 
@@ -26,7 +26,12 @@ export function Hero() {
       </div>
       <h1 className="relative max-w-3xl text-4xl font-semibold tracking-tight text-balance md:text-6xl">
         Community port progress, tracked for{" "}
-        <WordRotate words={HERO_PLATFORMS} className="inline-block text-link" />
+        <DiaTextReveal
+          text={HERO_PLATFORMS}
+          textColor="var(--link)"
+          repeat
+          repeatDelay={1.2}
+        />
       </h1>
       <p className="relative max-w-xl text-lg text-muted-foreground">
         No servers to seize. No company in the middle.
