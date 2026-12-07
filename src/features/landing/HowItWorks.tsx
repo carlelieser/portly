@@ -19,7 +19,7 @@ const SAMPLE_EVENT = `{
 
 function SampleEvent() {
   return (
-    <pre className="absolute top-4 right-4 left-4 h-36 overflow-hidden rounded-lg border bg-muted/50 [mask-image:linear-gradient(to_bottom,white_60%,transparent)] p-4 font-mono text-xs leading-relaxed text-muted-foreground">
+    <pre className="absolute top-4 right-4 left-4 h-32 overflow-hidden rounded-lg border bg-muted/50 [mask-image:linear-gradient(to_bottom,white_60%,transparent)] p-4 font-mono text-xs leading-relaxed text-muted-foreground">
       {SAMPLE_EVENT}
     </pre>
   );
@@ -33,11 +33,11 @@ const FILTER_ROWS = [
 
 function FilterMock() {
   return (
-    <ul className="absolute top-6 right-6 left-6 space-y-2" aria-hidden="true">
+    <ul className="absolute top-4 right-6 left-6 space-y-2" aria-hidden="true">
       {FILTER_ROWS.map((row) => (
         <li
           key={row.label}
-          className="flex items-center justify-between rounded-lg border bg-background px-3 py-2 text-sm"
+          className="flex items-center justify-between rounded-lg border bg-background px-3 py-1.5 text-sm"
         >
           {row.label}
           <Switch checked={row.isOn} tabIndex={-1} />
@@ -52,7 +52,7 @@ const SNAPSHOTS = ["Dec 7", "Dec 6", "Dec 5"];
 function ArchiveMock() {
   return (
     <ul
-      className="absolute top-6 right-6 left-6 space-y-2 [mask-image:linear-gradient(to_bottom,white_50%,transparent)] font-mono text-xs text-muted-foreground"
+      className="absolute top-4 right-6 left-6 space-y-2 [mask-image:linear-gradient(to_bottom,white_50%,transparent)] font-mono text-xs text-muted-foreground"
       aria-hidden="true"
     >
       {SNAPSHOTS.map((day) => (
@@ -74,7 +74,8 @@ export function HowItWorks() {
       <h2 id="how-it-works" className="text-center text-3xl font-semibold">
         How it works
       </h2>
-      <BentoGrid className="auto-rows-[20rem]">
+      {/* Tall enough that the hover lift clears each card's background. */}
+      <BentoGrid className="auto-rows-[22rem]">
         <BentoCard
           name="Signed reports"
           className="md:col-span-2"
@@ -92,7 +93,10 @@ export function HowItWorks() {
           href="#/about"
           cta="Learn more"
           background={
-            <RelayDiagram className="absolute top-6 right-0 left-0 h-44" />
+            <RelayDiagram
+              isCompact
+              className="absolute top-4 right-0 left-0 h-28"
+            />
           }
         />
         <BentoCard

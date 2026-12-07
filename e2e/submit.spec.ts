@@ -1,8 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 
-async function choose(page: Page, label: string, option: string) {
-  await page.getByRole("combobox", { name: label }).click();
-  await page.getByRole("option", { name: option }).click();
+async function choose(page: Page, group: string, option: string) {
+  await page
+    .getByRole("radiogroup", { name: group })
+    .getByRole("radio", { name: option })
+    .click();
 }
 
 test("publishes a report and shows it in the feed", async ({ page }) => {

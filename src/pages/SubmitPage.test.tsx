@@ -61,9 +61,9 @@ function renderSubmit({ path = "/submit", miner = instantMiner } = {}) {
 
 type User = ReturnType<typeof userEvent.setup>;
 
-async function choose(user: User, label: string, option: string) {
-  await user.click(screen.getByRole("combobox", { name: label }));
-  await user.click(await screen.findByRole("option", { name: option }));
+async function choose(user: User, group: string, option: string) {
+  const choices = screen.getByRole("radiogroup", { name: group });
+  await user.click(within(choices).getByRole("radio", { name: option }));
 }
 
 async function fillValidReport(user: User) {
@@ -219,5 +219,30 @@ describe("SubmitPage", () => {
     act(() => void router.navigate("/reports"));
     await user.click(await screen.findByRole("button", { name: "Discard" }));
     expect(await screen.findByText("Reports page")).toBeInTheDocument();
+  });
+
+  it("describes each choice and marks the selected one", async () => {
+    const { user } = renderSubmit();
+
+    await choose(user, "Project type", "Decompilation");
+
+    const decompilation = screen.getByRole("radio", { name: "Decompilation" });
+    expect(decompilation).toBeChecked();
+    expect(decompilation).toHaveAccessibleDescription(/original binary/);
+  });
+
+  it("offers less common platforms and asks for a name for others", async () => {
+    const { user } = renderSubmit();
+
+    await user.click(screen.getByRole("combobox", { name: "More platforms" }));
+    await user.click(
+      await screen.findByRole("option", { name: "Something else" }),
+    );
+
+    expect(screen.getByLabelText("Platform name")).toBeInTheDocument();
+    const platforms = screen.getByRole("radiogroup", { name: "Platform" });
+    expect(
+      within(platforms).queryByRole("radio", { checked: true }),
+    ).toBeNull();
   });
 });

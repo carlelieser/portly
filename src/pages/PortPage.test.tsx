@@ -165,4 +165,24 @@ describe("PortPage", () => {
     ).toBeInTheDocument();
     expect(within(reports).queryByText("Act 2 audio fixed")).toBeNull();
   });
+
+  it("renders known issues and notes as markdown", async () => {
+    const { transport } = renderPort();
+    act(() => {
+      transport.emit(
+        signedReport({
+          changes: {
+            issues: "- **Crash** in [Encore](https://github.com/x/y)",
+          },
+        }),
+      );
+      transport.eose();
+    });
+
+    expect((await screen.findByText("Crash")).tagName).toBe("STRONG");
+    expect(screen.getByRole("link", { name: "Encore" })).toHaveAttribute(
+      "rel",
+      "noopener noreferrer nofollow ugc",
+    );
+  });
 });

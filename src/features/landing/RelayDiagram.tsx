@@ -26,19 +26,22 @@ Node.displayName = "Node";
 
 interface RelayNodeProps {
   index: number;
+  count: number;
+  isCompact: boolean;
   container: RefObject<HTMLDivElement | null>;
   browser: RefObject<HTMLDivElement | null>;
   archive: RefObject<HTMLDivElement | null>;
 }
 
-function RelayNode({ index, container, browser, archive }: RelayNodeProps) {
+function RelayNode(props: RelayNodeProps) {
+  const { index, count, isCompact, container, browser, archive } = props;
   const relay = useRef<HTMLDivElement>(null);
   return (
     <>
       <Node
         ref={relay}
-        label={`Relay ${index + 1} of ${RELAY_COUNT}`}
-        className="size-9 [&_svg]:size-4"
+        label={`Relay ${index + 1} of ${count}`}
+        className={cn("[&_svg]:size-4", isCompact ? "size-8" : "size-9")}
       >
         <RadioTower />
       </Node>
@@ -58,8 +61,18 @@ function RelayNode({ index, container, browser, archive }: RelayNodeProps) {
   );
 }
 
+interface RelayDiagramProps {
+  className?: string;
+  /** Three smaller relays, for tight spaces such as a bento card. */
+  isCompact?: boolean;
+}
+
 /** Browser publishes to several relays; an archive copies from them. */
-export function RelayDiagram({ className }: { className?: string }) {
+export function RelayDiagram({
+  className,
+  isCompact = false,
+}: RelayDiagramProps) {
+  const count = isCompact ? 3 : RELAY_COUNT;
   const container = useRef<HTMLDivElement>(null);
   const browser = useRef<HTMLDivElement>(null);
   const archive = useRef<HTMLDivElement>(null);
@@ -67,18 +80,20 @@ export function RelayDiagram({ className }: { className?: string }) {
     <div
       ref={container}
       className={cn(
-        "relative flex items-center justify-between px-6",
+        "relative flex items-center justify-between px-10",
         className,
       )}
     >
       <Node ref={browser} label="Your browser">
         <Laptop />
       </Node>
-      <div className="flex flex-col gap-3">
-        {Array.from({ length: RELAY_COUNT }, (_, index) => (
+      <div className={cn("flex flex-col", isCompact ? "gap-2" : "gap-3")}>
+        {Array.from({ length: count }, (_, index) => (
           <RelayNode
             key={index}
             index={index}
+            count={count}
+            isCompact={isCompact}
             container={container}
             browser={browser}
             archive={archive}

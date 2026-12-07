@@ -1,4 +1,5 @@
 import { RelativeTime } from "@/components/RelativeTime";
+import { Markdown } from "@/features/markdown/Markdown";
 import { AuthorChip } from "@/features/reports/AuthorChip";
 import type { Report } from "@/features/reports/report-event";
 
@@ -7,9 +8,7 @@ function Prose({ title, text }: { title: string; text?: string }) {
   return (
     <section className="space-y-2">
       <h3 className="text-sm font-medium">{title}</h3>
-      <p className="text-sm whitespace-pre-wrap text-muted-foreground">
-        {text}
-      </p>
+      <Markdown className="text-muted-foreground">{text}</Markdown>
     </section>
   );
 }

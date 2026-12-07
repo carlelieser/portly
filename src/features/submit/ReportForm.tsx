@@ -2,7 +2,7 @@ import { Check, ShieldAlert } from "lucide-react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { RainbowButton } from "@/components/ui/rainbow-button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Field,
@@ -14,15 +14,13 @@ import {
 } from "@/components/ui/field";
 import { LIMITS, linkProblem } from "@/features/reports/schema";
 
-import {
-  PLATFORM_OPTIONS,
-  PROJECT_TYPE_OPTIONS,
-  STATUS_OPTIONS,
-} from "./field-options";
-import { ChoiceField, TextAreaField, TextField } from "./form-fields";
+import { MarkdownField, TextField } from "./form-fields";
 import { GameCombobox } from "./GameCombobox";
+import { PlatformPicker } from "./PlatformPicker";
+import { ProjectTypePicker } from "./ProjectTypePicker";
 import type { ReportDraft } from "./report-draft";
 import { SigningAs } from "./SigningAs";
+import { StatusPicker } from "./StatusPicker";
 
 function linkHostNote(value: string) {
   if (linkProblem(value.trim()) !== null)
@@ -42,11 +40,7 @@ function PortSection({ games }: { games: string[] }) {
       <FieldLegend>Port</FieldLegend>
       <FieldGroup>
         <GameCombobox games={games} />
-        <ChoiceField
-          name="platform"
-          label="Platform"
-          options={PLATFORM_OPTIONS}
-        />
+        <PlatformPicker />
         {platform === "other" ? (
           <TextField
             name="platformName"
@@ -59,22 +53,18 @@ function PortSection({ games }: { games: string[] }) {
           label="Project"
           placeholder="e.g. sonic-mania-decomp"
         />
-        <ChoiceField
-          name="projectType"
-          label="Project type"
-          options={PROJECT_TYPE_OPTIONS}
-        />
+        <ProjectTypePicker />
       </FieldGroup>
     </FieldSet>
   );
 }
 
-function StatusSection() {
+function ProgressSection() {
   return (
     <FieldSet>
-      <FieldLegend>Status</FieldLegend>
+      <FieldLegend>Progress</FieldLegend>
       <FieldGroup>
-        <ChoiceField name="status" label="Status" options={STATUS_OPTIONS} />
+        <StatusPicker />
         <TextField name="title" label="Headline" placeholder="What changed?" />
         <TextField
           name="link"
@@ -124,12 +114,18 @@ function DetailsSection() {
     <FieldSet>
       <FieldLegend>Details</FieldLegend>
       <FieldGroup>
-        <TextAreaField
+        <MarkdownField
           name="issues"
           label="Known issues"
           maxLength={LIMITS.issues}
+          placeholder="What's broken or missing? For example: audio crackles in later levels, no controller rumble."
         />
-        <TextAreaField name="notes" label="Notes" maxLength={LIMITS.notes} />
+        <MarkdownField
+          name="notes"
+          label="Notes"
+          maxLength={LIMITS.notes}
+          placeholder="Anything else players should know, like setup steps, performance tips, or credits."
+        />
         <OriginalFilesConfirmation />
       </FieldGroup>
     </FieldSet>
@@ -153,13 +149,17 @@ export function ReportForm({ games, onSubmit }: ReportFormProps) {
         </AlertDescription>
       </Alert>
       <PortSection games={games} />
-      <StatusSection />
+      <ProgressSection />
       <DetailsSection />
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t pt-6">
+      <div className="flex flex-col gap-4">
         <SigningAs />
-        <Button type="submit" disabled={!formState.isValid}>
+        <RainbowButton
+          type="submit"
+          className="self-end"
+          disabled={!formState.isValid}
+        >
           Publish
-        </Button>
+        </RainbowButton>
       </div>
     </form>
   );

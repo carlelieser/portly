@@ -87,10 +87,12 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
         const endY =
           rectB.top - containerRect.top + rectB.height / 2 + endYOffset;
 
-        const controlY = startY - curvature;
-        const d = `M ${startX},${startY} Q ${
-          (startX + endX) / 2
-        },${controlY} ${endX},${endY}`;
+        // A cubic curve that leaves and arrives horizontally, so beams fanning
+        // out and beams converging are mirror images of each other.
+        const midX = (startX + endX) / 2;
+        const d = `M ${startX},${startY} C ${midX},${startY - curvature} ${midX},${
+          endY - curvature
+        } ${endX},${endY}`;
         setPathD(d);
       }
     };
@@ -100,9 +102,14 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
       updatePath();
     });
 
-    // Observe the container element
-    if (containerRef.current) {
-      resizeObserver.observe(containerRef.current);
+    // Observe the container and both endpoints, so the path follows either
+    // end when it changes size without the container resizing.
+    for (const element of [
+      containerRef.current,
+      fromRef.current,
+      toRef.current,
+    ]) {
+      if (element) resizeObserver.observe(element);
     }
 
     // Call the updatePath initially to set the initial path

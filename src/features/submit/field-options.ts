@@ -1,22 +1,31 @@
-import {
-  PLATFORM_LABELS,
-  PROJECT_TYPE_LABELS,
-} from "@/features/reports/labels";
-import { PLATFORMS, PROJECT_TYPES } from "@/features/reports/schema";
-import { PORT_STATUSES, STATUS_STYLES } from "@/features/reports/status";
+import type { Platform, ProjectType } from "@/features/reports/schema";
 
-import type { ChoiceOption } from "./form-fields";
+/** Shown as cards; the rest sit behind "More platforms". */
+export const POPULAR_PLATFORMS: Platform[] = [
+  "pc-windows",
+  "pc-linux",
+  "macos",
+  "android",
+  "ios",
+  "web",
+  "switch",
+];
 
-export const PLATFORM_OPTIONS: ChoiceOption[] = PLATFORMS.map((value) => ({
-  value,
-  label: PLATFORM_LABELS[value],
-}));
+export const MORE_PLATFORMS: Platform[] = [
+  "wii-u",
+  "wii",
+  "3ds",
+  "ps-vita",
+  "psp",
+  "dreamcast",
+  "other",
+];
 
-export const PROJECT_TYPE_OPTIONS: ChoiceOption[] = PROJECT_TYPES.map(
-  (value) => ({ value, label: PROJECT_TYPE_LABELS[value] }),
-);
-
-export const STATUS_OPTIONS: ChoiceOption[] = PORT_STATUSES.map((value) => ({
-  value,
-  label: STATUS_STYLES[value].label,
-}));
+export const PROJECT_TYPE_DESCRIPTIONS: Record<ProjectType, string> = {
+  decompilation:
+    "Source rebuilt from the original binary, matching it exactly.",
+  reimplementation: "Written from scratch to behave like the original.",
+  recompilation: "The original binary translated to run natively.",
+  "source-port": "Released source code adapted to a new platform.",
+  engine: "A compatible engine that runs the original game data.",
+};

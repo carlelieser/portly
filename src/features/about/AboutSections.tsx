@@ -34,7 +34,7 @@ export function WhatItIsnt() {
 export function HowItWorksSection() {
   return (
     <ProseSection title="How it works">
-      <RelayDiagram className="my-6 h-48 rounded-xl border" />
+      <RelayDiagram className="my-6 h-60 rounded-xl border" />
       <p>
         <strong>Signed reports.</strong> Each report is a Nostr event signed by
         its author's key. Nobody else can forge it or edit it after the fact.
