@@ -25,6 +25,25 @@ describe("reportInputSchema", () => {
     expect(parsed.game).toBe("Sonic Mania");
   });
 
+  it("treats blank optional fields as absent", () => {
+    const parsed = reportInputSchema.parse({
+      ...VALID_REPORT,
+      platformName: "",
+      version: "  ",
+      notes: "",
+    });
+
+    expect(parsed.platformName).toBeUndefined();
+    expect(parsed.version).toBeUndefined();
+    expect(parsed.notes).toBeUndefined();
+  });
+
+  it("names the missing choice", () => {
+    expect(issuesFor({ ...VALID_REPORT, platform: "" })).toMatchObject({
+      platform: "Choose a platform",
+    });
+  });
+
   it.each(["game", "project", "title", "link"] as const)(
     "requires %s",
     (field) => {
