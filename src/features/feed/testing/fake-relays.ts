@@ -4,7 +4,10 @@ import {
   type NostrEvent,
 } from "nostr-tools/pure";
 
+import type { Filter } from "nostr-tools/filter";
+
 import { buildReportEvent } from "@/features/reports/report-event";
+import { REPORT_KIND } from "@/features/reports/schema";
 import type { ReportInput } from "@/features/reports/schema";
 import { VALID_REPORT } from "@/features/reports/testing/report-fixtures";
 
@@ -15,14 +18,27 @@ type Handlers = Parameters<RelayTransport["subscribeMany"]>[2];
 
 export class FakeTransport implements RelayTransport {
   handlers: Handlers | null = null;
+  queries: Array<{ filter: Filter; handlers: Handlers }> = [];
   isClosed = false;
   connected = new Map<string, boolean>();
   published: NostrEvent[] = [];
   answers: Array<string | Error> = [];
 
-  subscribeMany(_relays: string[], _filter: unknown, handlers: Handlers) {
+  subscribeMany(_relays: string[], filter: Filter, handlers: Handlers) {
+    const isFeed = filter.kinds?.includes(REPORT_KIND) === true;
+    if (!isFeed) {
+      this.queries.push({ filter, handlers });
+      return { close: () => {} };
+    }
     this.handlers = handlers;
     return { close: () => (this.isClosed = true) };
+  }
+
+  /** Answers the oldest open query with these events, then EOSE. */
+  answerQuery(events: NostrEvent[]): void {
+    const query = this.queries.shift();
+    events.forEach((event) => query?.handlers.onevent(event));
+    query?.handlers.oneose();
   }
 
   publish(relays: string[], event: NostrEvent): Promise<string>[] {
