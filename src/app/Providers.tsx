@@ -1,4 +1,3 @@
-import { ThemeProvider } from "next-themes";
 import type { ReactNode } from "react";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -10,6 +9,7 @@ import { CursorPreference } from "@/features/preferences/CursorPreference";
 import { MotionPreference } from "@/features/preferences/MotionPreference";
 import type { PreferencesStore } from "@/features/preferences/preferences-store";
 import { PreferencesProvider } from "@/features/preferences/PreferencesProvider";
+import { ThemeProvider } from "@/features/theme/ThemeProvider";
 
 interface ProvidersProps {
   children: ReactNode;
@@ -25,12 +25,7 @@ export function Providers({
   preferencesStore,
 }: ProvidersProps) {
   return (
-    <ThemeProvider
-      attribute="class"
-      defaultTheme="system"
-      enableSystem
-      disableTransitionOnChange
-    >
+    <ThemeProvider>
       <PreferencesProvider store={preferencesStore}>
         <MotionPreference>
           <CursorPreference />

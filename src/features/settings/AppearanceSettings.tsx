@@ -1,4 +1,3 @@
-import { useTheme } from "next-themes";
 import { toast } from "sonner";
 
 import {
@@ -19,6 +18,8 @@ import {
   usePreferences,
   usePreferencesStore,
 } from "@/features/preferences/preferences-context";
+import { parseThemeChoice } from "@/features/theme/theme";
+import { useTheme } from "@/features/theme/theme-context";
 
 import { SettingsSection } from "./SettingsSection";
 
@@ -29,14 +30,17 @@ const THEMES = [
 ];
 
 function ThemeField() {
-  const { theme = "system", setTheme } = useTheme();
+  const { theme, setTheme } = useTheme();
   return (
     <Field orientation="horizontal">
       <FieldContent>
         <FieldLabel htmlFor="theme">Theme</FieldLabel>
         <FieldDescription>System follows your device.</FieldDescription>
       </FieldContent>
-      <Select value={theme} onValueChange={setTheme}>
+      <Select
+        value={theme}
+        onValueChange={(value) => setTheme(parseThemeChoice(value))}
+      >
         <SelectTrigger id="theme" className="w-32">
           <SelectValue />
         </SelectTrigger>
