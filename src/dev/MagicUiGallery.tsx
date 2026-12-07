@@ -8,10 +8,12 @@ import {
   HeroEffects,
   ListEffects,
   Section,
+  StatusBadges,
   TerminalEffects,
 } from "./gallery-sections";
 
 const SECTIONS = [
+  { title: "status", Content: StatusBadges },
   { title: "hero", Content: HeroEffects },
   { title: "data", Content: DataEffects },
   { title: "lists", Content: ListEffects },

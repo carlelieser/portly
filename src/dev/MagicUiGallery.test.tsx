@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { MagicUiGallery } from "./MagicUiGallery";
 
 const SECTION_TITLES = [
+  "status",
   "hero",
   "data",
   "lists",

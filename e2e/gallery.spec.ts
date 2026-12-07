@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 const SECTION_TITLES = [
+  "status",
   "hero",
   "data",
   "lists",
@@ -19,7 +20,7 @@ test("built site renders every Magic UI section without errors", async ({
     if (message.type() === "error") errors.push(message.text());
   });
 
-  await page.goto("/");
+  await page.goto("/#/dev/gallery");
 
   for (const title of SECTION_TITLES) {
     await expect(page.getByTestId(`gallery-${title}`)).toBeVisible();
