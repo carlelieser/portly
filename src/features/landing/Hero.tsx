@@ -19,11 +19,12 @@ export function Hero() {
     <section className="relative -mx-4 flex min-h-[70vh] flex-col items-center justify-center gap-6 overflow-hidden px-4 text-center md:min-h-[80vh]">
       <Dither
         pattern="waves"
-        colors="var(--muted-foreground)"
+        colors="var(--primary)"
         intensity={0.75}
         speed={reduceMotion ? 0 : 1}
+        interactive
         aria-hidden="true"
-        className="absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,white,transparent_75%)] opacity-30"
+        className="absolute inset-0 [mask-image:radial-gradient(ellipse_at_center,white,transparent_75%)]"
       />
       <div className="relative rounded-full border bg-background/60 px-4 py-1 text-sm backdrop-blur">
         <AnimatedShinyText>
