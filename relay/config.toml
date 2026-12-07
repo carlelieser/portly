@@ -1,0 +1,15 @@
+[info]
+relay_url = "ws://localhost:7777/"
+name = "portly-dev"
+description = "Local relay for Portly development and tests"
+
+[database]
+data_directory = "/usr/src/app/db"
+
+[network]
+address = "0.0.0.0"
+port = 8080
+
+[limits]
+messages_per_sec = 1000
+max_event_bytes = 131072
