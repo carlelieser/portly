@@ -5,6 +5,12 @@ import { buildReleaseEvent } from "../../src/features/build/release-event.ts";
 import { readReleaseKey } from "./release-key.ts";
 
 /**
+ * How long to wait for each relay to connect and accept. nostr-tools gives up
+ * connecting after 3 s, which busy relays exceed often enough to fail a release.
+ */
+export const RELAY_WAIT_MS = 15_000;
+
+/**
  * Signs the release announcement (CID → Arweave ID) with the release key and
  * sends it to `relays`. Returns how many accepted it; throws if none did.
  */
@@ -18,7 +24,9 @@ export async function announceRelease(
   const event = finalizeEvent(buildReleaseEvent(cid, arweaveTxId), key);
   const pool = new SimplePool();
   try {
-    const results = await Promise.allSettled(pool.publish(relays, event));
+    const results = await Promise.allSettled(
+      pool.publish(relays, event, { maxWait: RELAY_WAIT_MS }),
+    );
     const accepted = results.filter((r) => r.status === "fulfilled").length;
     if (accepted === 0) {
       const reasons = results.map((r) =>
