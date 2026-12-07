@@ -78,7 +78,9 @@ describe("ReportsPage", () => {
 
     const cards = screen.getAllByTestId("report-card");
     expect(cards).toHaveLength(2);
-    expect(screen.getByText("2 ports")).toBeInTheDocument();
+    expect(
+      screen.getByText(/^2 ports tracked · \d+ reports?$/),
+    ).toBeInTheDocument();
     const mania = cards.find((card) => within(card).queryByText("Sonic Mania"));
     expect(within(mania!).getByText("Playable")).toBeInTheDocument();
   });

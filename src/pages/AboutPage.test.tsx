@@ -23,12 +23,11 @@ function renderAbout(path = "/about") {
 }
 
 describe("AboutPage", () => {
-  it("covers what Portly is, isn't, and how to mirror it", () => {
+  it("covers what Portly is and how to mirror it", () => {
     renderAbout();
 
     for (const heading of [
       "What Portly is",
-      "What Portly isn't",
       "How it works",
       "Moderation",
       "Mirror it",

@@ -14,18 +14,9 @@ export function WhatItIs() {
         port's status, what changed, and what still breaks, and anyone can read
         it.
       </p>
-    </ProseSection>
-  );
-}
-
-export function WhatItIsnt() {
-  return (
-    <ProseSection title="What Portly isn't">
       <p>
-        Portly holds <strong>no files</strong>: no ROMs, no game assets, no
-        builds. A report can link only to source code on {LINK_HOSTS.join(", ")}
-        , and only for projects that need the player's own legally obtained game
-        files.
+        Reports link only to source code on {LINK_HOSTS.join(", ")}, for
+        projects that run on your own copy of the game.
       </p>
     </ProseSection>
   );

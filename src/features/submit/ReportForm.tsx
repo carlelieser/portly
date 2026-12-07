@@ -1,7 +1,6 @@
-import { Check, ShieldAlert } from "lucide-react";
+import { Check } from "lucide-react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { RainbowButton } from "@/components/ui/rainbow-button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
@@ -141,13 +140,6 @@ export function ReportForm({ games, onSubmit }: ReportFormProps) {
   const { formState } = useFormContext<ReportDraft>();
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-8">
-      <Alert>
-        <ShieldAlert />
-        <AlertDescription>
-          Reports hold progress and a link to source code only — never game
-          files.
-        </AlertDescription>
-      </Alert>
       <PortSection games={games} />
       <ProgressSection />
       <DetailsSection />

@@ -11,8 +11,10 @@ export function AppShell() {
   const location = useBuildLocation();
   const { relays } = useFeed();
   useRefreshSubscriptions();
+  // Clip, not hide: full-width banners can span the viewport without a
+  // horizontal scrollbar, and the sticky header keeps working.
   return (
-    <div className="flex min-h-svh flex-col">
+    <div className="flex min-h-svh flex-col overflow-x-clip">
       <SiteHeader relays={relays} />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 md:px-6">
         <Outlet />

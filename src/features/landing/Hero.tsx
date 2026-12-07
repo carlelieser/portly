@@ -22,7 +22,7 @@ export function Hero() {
       <div className="relative rounded-full border bg-background/60 px-4 py-1 text-sm backdrop-blur">
         <AnimatedShinyText className="inline-flex items-center gap-1.5">
           <Sparkles className="size-3.5" aria-hidden="true" />
-          Decentralized · Open · Permanent
+          Community-run · Free · Open source
         </AnimatedShinyText>
       </div>
       <h1 className="relative max-w-3xl text-4xl font-semibold tracking-tight text-balance md:text-6xl">
@@ -35,7 +35,8 @@ export function Hero() {
         />
       </h1>
       <p className="relative max-w-xl text-lg text-muted-foreground">
-        No servers to seize. No company in the middle.
+        See which ports are playable, what's broken, and what changed, straight
+        from the people building and playing them.
       </p>
       {/* Equal columns keep both calls to action the same size. */}
       <div className="relative grid w-full gap-3 sm:w-auto sm:grid-cols-2">
