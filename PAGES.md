@@ -185,7 +185,8 @@ Purpose: control identity, data sources, and filtering. Tabs persist in the URL
 | **Curation**   | Your trusted and muted authors as lists of `AuthorChip` with remove (both start empty); "Subscribed lists": other people's published lists (`KeyText` + remove) with "Subscribe to a list" (`Dialog` to paste an npub, previewing its size before confirming); "Publish my lists" `Switch` to share your own lists for others to subscribe to; link-host allowlist shown read-only (built into the app) |
 | **Appearance** | Theme (`Select`: System, Light, Dark); "Reduce motion" `Switch` (overrides system)                                                                                                                                                                                                                                                                                                                      |
 
-- Changes save immediately to IndexedDB and show a `sonner` toast.
+- Changes save immediately to localStorage (read synchronously, so filters and relays apply on first render) and show a `sonner` toast.
+- Not yet built: relay latency (SimplePool exposes no per-relay timing) and the profile name field (display names aren't fetched anywhere yet).
 - Destructive actions (remove all relays, new identity) use `AlertDialog`.
 
 ---

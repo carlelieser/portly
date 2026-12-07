@@ -5,7 +5,8 @@ import {
   getPublicKey,
   verifyEvent,
 } from "nostr-tools/pure";
-import { describe, expect, it } from "vitest";
+import { npubEncode } from "nostr-tools/nip19";
+import { describe, expect, it, vi } from "vitest";
 
 import { mineEvent, type MinedEvent } from "@/features/pow/pow";
 
@@ -98,5 +99,53 @@ describe("IdentityService", () => {
     const pubkey = await local.getPublicKey();
     expect(await service.identity()).toEqual({ kind: "local", pubkey });
     expect(service.signer().kind).toBe("local");
+  });
+});
+
+describe("key backup", () => {
+  function service() {
+    const local = new LocalSigner(new MemoryKeyStore());
+    return { local, service: new IdentityService(local, () => undefined) };
+  }
+
+  it("has nothing to back up before a key exists", async () => {
+    expect(await service().service.backupKey()).toBeNull();
+  });
+
+  it("restores the same identity from a backup", async () => {
+    const original = service();
+    const pubkey = await original.local.getPublicKey();
+    const nsec = (await original.service.backupKey())!;
+    const restored = service();
+
+    await restored.service.importKey(`  ${nsec}\n`);
+
+    expect(await restored.service.identity()).toEqual({
+      kind: "local",
+      pubkey,
+    });
+  });
+
+  it("rejects text that isn't a private key", async () => {
+    const { service: identity } = service();
+
+    await expect(identity.importKey("hello")).rejects.toThrow(
+      /Not a valid private key/,
+    );
+    await expect(
+      identity.importKey(npubEncode(getPublicKey(generateSecretKey()))),
+    ).rejects.toThrow(/Expected a private key/);
+  });
+
+  it("replaces the key and tells subscribers", async () => {
+    const { local, service: identity } = service();
+    const before = await local.getPublicKey();
+    const listener = vi.fn();
+    identity.subscribe(listener);
+
+    await identity.createNewIdentity();
+
+    expect(await local.getPublicKey()).not.toBe(before);
+    expect(listener).toHaveBeenCalledOnce();
   });
 });

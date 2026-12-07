@@ -1,13 +1,15 @@
 import { SimplePool } from "nostr-tools/pool";
 
-import { configuredRelays } from "@/features/relays/relay-config";
+import type { RelaySetting } from "@/features/preferences/preferences";
+import { readRelays, writeRelays } from "@/features/relays/relay-config";
 
 import { FeedStore } from "./feed-store";
 import { IndexedDbReportCache } from "./report-cache";
 
-export function createFeedStore(): FeedStore {
+export function createFeedStore(relays: RelaySetting[]): FeedStore {
   return new FeedStore({
-    relays: configuredRelays(import.meta.env.VITE_RELAYS),
+    relays: readRelays(relays),
+    writeRelays: writeRelays(relays),
     transport: new SimplePool({ enableReconnect: true }),
     cache: new IndexedDbReportCache(),
   });

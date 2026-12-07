@@ -4,11 +4,13 @@ import { SiteFooter } from "@/components/shell/SiteFooter";
 import { SiteHeader } from "@/components/shell/SiteHeader";
 import { Toaster } from "@/components/ui/sonner";
 import { detectBuildLocation } from "@/features/build/build-location";
+import { useRefreshSubscriptions } from "@/features/curation/use-refresh-subscriptions";
 import { useFeed } from "@/features/feed/feed-context";
 
 export function AppShell() {
   const location = detectBuildLocation(window.location.href);
   const { relays } = useFeed();
+  useRefreshSubscriptions();
   return (
     <div className="flex min-h-svh flex-col">
       <SiteHeader relays={relays} />

@@ -4,7 +4,7 @@ import {
   motion,
   useInView,
   useMotionValue,
-  useReducedMotion,
+  useReducedMotionConfig,
   useTransform,
   type HTMLMotionProps,
 } from "motion/react";
@@ -138,7 +138,7 @@ export function DiaTextReveal({
 }: DiaTextRevealProps) {
   const texts = Array.isArray(text) ? text : [text];
   const isMulti = texts.length > 1;
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = useReducedMotionConfig();
 
   const spanRef = useRef<HTMLSpanElement>(null);
   const opts = { duration, delay, repeat, repeatDelay, texts };

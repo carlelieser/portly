@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { fakeFeedStore } from "@/features/feed/testing/fake-relays";
 
-import { NAV_ITEMS, PLACEHOLDER_PAGES } from "./navigation";
+import { NAV_ITEMS } from "./navigation";
 import { Providers } from "./Providers";
 import { routes } from "./routes";
 
@@ -20,10 +20,6 @@ function renderAt(path: string) {
   return router;
 }
 
-const STATIC_PAGES = PLACEHOLDER_PAGES.filter(
-  (spec) => !spec.path.includes(":"),
-);
-
 describe("routes", () => {
   it("renders the landing page at /", () => {
     renderAt("/");
@@ -36,11 +32,11 @@ describe("routes", () => {
     ).toBeInTheDocument();
   });
 
-  it.each(STATIC_PAGES)("renders the $title page at /$path", (spec) => {
-    renderAt(`/${spec.path}`);
+  it("renders the settings page", () => {
+    renderAt("/settings");
 
     expect(
-      screen.getByRole("heading", { level: 1, name: spec.title }),
+      screen.getByRole("heading", { level: 1, name: "Settings" }),
     ).toBeInTheDocument();
   });
 

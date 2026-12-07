@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useParams } from "react-router";
 
+import { useCuration } from "@/features/curation/use-curation";
 import { useFeed } from "@/features/feed/feed-context";
 import { NoRelays } from "@/features/feed/NoRelays";
 import { portDetails } from "@/features/port/port-details";
@@ -11,9 +12,10 @@ import { UnknownPort } from "@/features/port/UnknownPort";
 export function PortPage() {
   const { id = "" } = useParams();
   const { reports, history, isLoading, relays } = useFeed();
+  const { trusted } = useCuration();
   const details = useMemo(
-    () => portDetails(id, { reports, history }),
-    [id, reports, history],
+    () => portDetails(id, { reports, history }, trusted),
+    [id, reports, history, trusted],
   );
   const isOffline = !isLoading && relays.every((relay) => !relay.isConnected);
   if (details) return <PortView details={details} isOffline={isOffline} />;

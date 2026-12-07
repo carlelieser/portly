@@ -76,12 +76,12 @@ describe("featuredPort", () => {
       report("f", "stale", NOW - 32 * DAY),
     ];
 
-    expect(featuredPort(feed(reports), NOW)?.portId).toBe("busy");
+    expect(featuredPort(feed(reports), { now: NOW })?.portId).toBe("busy");
   });
 
   it("is empty when nothing happened this week", () => {
     expect(
-      featuredPort(feed([report("a", "stale", NOW - 30 * DAY)]), NOW),
+      featuredPort(feed([report("a", "stale", NOW - 30 * DAY)]), { now: NOW }),
     ).toBeNull();
   });
 });

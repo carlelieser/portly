@@ -56,19 +56,30 @@ const PORTS: PortSummary[] = summarizePorts([
 
 function games(filters: Partial<FeedFilters>): string[] {
   return applyFilters(PORTS, { ...EMPTY_FILTERS, ...filters }).map(
-    (port) => port.latest.game,
+    (port) => port.current.game,
   );
 }
 
 describe("summarizePorts", () => {
-  it("groups reports by port with the newest as latest", () => {
+  it("groups reports by port with the newest as current", () => {
     const metroid = PORTS.find((port) => port.portId === "port-Super Metroid");
 
     expect(metroid).toMatchObject({
       reportCount: 2,
       authorCount: 2,
-      latest: { createdAt: 100 },
+      updatedAt: 100,
+      current: { createdAt: 100 },
     });
+  });
+
+  it("prefers a trusted author's report as current", () => {
+    const older = report({ game: "Doom", createdAt: 50 });
+    const newer = report({ game: "Doom", createdAt: 90 });
+    const trusted = new Set([older.pubkey]);
+
+    const [doom] = summarizePorts([older, newer], trusted);
+
+    expect(doom).toMatchObject({ current: older, updatedAt: 90 });
   });
 });
 

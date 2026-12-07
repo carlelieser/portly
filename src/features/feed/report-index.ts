@@ -1,11 +1,17 @@
 import type { Report } from "@/features/reports/report-event";
 
+import { withinRateLimit } from "./rate-limit";
+
 export interface PortSummary {
   portId: string;
-  latest: Report;
+  /** The port's current report: newest trusted, else newest overall. */
+  current: Report;
+  updatedAt: number;
   reportCount: number;
   authorCount: number;
 }
+
+const NO_AUTHORS: ReadonlySet<string> = new Set();
 
 function authorPortKey(report: Report): string {
   return `${report.pubkey}:${report.portId}`;
@@ -16,6 +22,33 @@ export function isNewer(candidate: Report, current: Report): boolean {
   if (candidate.createdAt !== current.createdAt)
     return candidate.createdAt > current.createdAt;
   return candidate.id < current.id;
+}
+
+function newest(reports: Report[]): Report {
+  return reports.reduce((best, report) =>
+    isNewer(report, best) ? report : best,
+  );
+}
+
+/** Each author's newest report per port. */
+export function latestPerAuthor(reports: Report[]): Report[] {
+  const latest = new Map<string, Report>();
+  for (const report of reports) {
+    const key = authorPortKey(report);
+    const current = latest.get(key);
+    if (current === undefined || isNewer(report, current))
+      latest.set(key, report);
+  }
+  return [...latest.values()];
+}
+
+/** PLAN.md §5: the newest trusted report; with none trusted, the newest. */
+export function currentReport(
+  reports: Report[],
+  trusted: ReadonlySet<string> = NO_AUTHORS,
+): Report {
+  const trustedReports = reports.filter((report) => trusted.has(report.pubkey));
+  return newest(trustedReports.length > 0 ? trustedReports : reports);
 }
 
 /** current: now the author's latest for its port; past: kept for history only. */
@@ -36,28 +69,25 @@ export class ReportIndex {
     return "current";
   }
 
-  /** Each author's latest report per port. */
-  reports(): Report[] {
-    return [...this.byAuthorPort.values()];
-  }
-
-  /** Every report seen, including ones later replaced. */
+  /** Every report within the rate limit, including ones later replaced. */
   history(): Report[] {
-    return [...this.byId.values()];
+    return withinRateLimit([...this.byId.values()]);
   }
 }
 
-export function summarizePorts(reports: Report[]): PortSummary[] {
+export function summarizePorts(
+  reports: Report[],
+  trusted: ReadonlySet<string> = NO_AUTHORS,
+): PortSummary[] {
   const byPort = new Map<string, Report[]>();
   for (const report of reports) {
     byPort.set(report.portId, [...(byPort.get(report.portId) ?? []), report]);
   }
-  return [...byPort.entries()].map(([portId, portReports]) => {
-    const latest = portReports.reduce((best, report) =>
-      isNewer(report, best) ? report : best,
-    );
-    const authorCount = new Set(portReports.map((report) => report.pubkey))
-      .size;
-    return { portId, latest, reportCount: portReports.length, authorCount };
-  });
+  return [...byPort.entries()].map(([portId, portReports]) => ({
+    portId,
+    current: currentReport(portReports, trusted),
+    updatedAt: newest(portReports).createdAt,
+    reportCount: portReports.length,
+    authorCount: new Set(portReports.map((report) => report.pubkey)).size,
+  }));
 }

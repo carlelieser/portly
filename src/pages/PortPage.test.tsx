@@ -126,4 +126,43 @@ describe("PortPage", () => {
 
     expect(await screen.findByText(/Showing cached data/)).toBeInTheDocument();
   });
+
+  it("lets a trusted author's report set the status", async () => {
+    const { transport, user } = renderPort();
+    seedHistory(transport);
+    await user.click(await screen.findByRole("tab", { name: /Reports/ }));
+    const menuFor = (title: string) =>
+      within(screen.getByText(title).closest("li") as HTMLElement).getByRole(
+        "button",
+        { name: "Report actions" },
+      );
+
+    await user.click(menuFor("Menus work"));
+    await user.click(screen.getByRole("menuitem", { name: "Trust author" }));
+    await user.click(screen.getByRole("tab", { name: "Overview" }));
+
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Menus work" }),
+    ).toBeInTheDocument();
+  });
+
+  it("hides a muted author's reports", async () => {
+    const { transport, user } = renderPort();
+    seedHistory(transport);
+    await user.click(await screen.findByRole("tab", { name: /Reports/ }));
+    const reports = screen.getByRole("list", { name: "Reports by author" });
+    const menu = within(
+      within(reports)
+        .getByText("Act 2 audio fixed")
+        .closest("li") as HTMLElement,
+    ).getByRole("button", { name: "Report actions" });
+
+    await user.click(menu);
+    await user.click(screen.getByRole("menuitem", { name: "Mute author" }));
+
+    expect(
+      screen.getByRole("tab", { name: "Reports (1)" }),
+    ).toBeInTheDocument();
+    expect(within(reports).queryByText("Act 2 audio fixed")).toBeNull();
+  });
 });

@@ -8,19 +8,3 @@ export const NAV_ITEMS: NavItem[] = [
   { to: "/submit", label: "Submit" },
   { to: "/about", label: "About" },
 ];
-
-export interface PlaceholderPageSpec {
-  path: string;
-  title: string;
-  description: string;
-  milestone: string;
-}
-
-export const PLACEHOLDER_PAGES: PlaceholderPageSpec[] = [
-  {
-    path: "settings",
-    title: "Settings",
-    description: "Identity, relays, curation, and appearance.",
-    milestone: "M7",
-  },
-];

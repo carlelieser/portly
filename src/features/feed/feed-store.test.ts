@@ -210,3 +210,65 @@ describe("FeedStore", () => {
     expect(store.getSnapshot().reports).toEqual([]);
   });
 });
+
+describe("FeedStore relays", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  it("publishes to write relays and lists every relay", async () => {
+    const transport = new FakeTransport();
+    const store = new FeedStore({
+      relays: ["wss://read.example"],
+      writeRelays: ["wss://write.example"],
+      transport,
+      cache: new MemoryCache(),
+      minPowBits: 0,
+    });
+
+    const outcomes = await store.publish(signedReport(), () => {});
+
+    expect(outcomes.map((outcome) => outcome.url)).toEqual([
+      "wss://write.example",
+    ]);
+    expect(store.getSnapshot().relays.map((relay) => relay.url)).toEqual([
+      "wss://read.example",
+      "wss://write.example",
+    ]);
+  });
+
+  it("answers a query once relays finish sending", async () => {
+    const { store, transport } = setup();
+    const event = signedReport();
+
+    const answer = store.query({ kinds: [30000] });
+    transport.answerQuery([event]);
+
+    await expect(answer).resolves.toEqual([event]);
+  });
+
+  it("gives up on a query when relays don't answer", async () => {
+    const { store } = setup();
+
+    const answer = store.query({ kinds: [30000] });
+    await vi.advanceTimersByTimeAsync(5000);
+
+    await expect(answer).resolves.toEqual([]);
+  });
+
+  it("ignores reports past an author's hourly limit", async () => {
+    const { store, transport } = setup();
+    const secretKey = generateSecretKey();
+    for (let i = 0; i < 7; i += 1) {
+      transport.emit(
+        signedReport({
+          secretKey,
+          createdAt: 1000 + i,
+          changes: { project: `project-${i}` },
+        }),
+      );
+    }
+    transport.eose();
+
+    expect(store.getSnapshot().history).toHaveLength(5);
+  });
+});

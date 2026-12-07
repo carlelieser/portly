@@ -12,7 +12,8 @@ import {
 import { APP_TAG, REPORT_KIND } from "@/features/reports/schema";
 
 import type { ReportCache } from "./report-cache";
-import { ReportIndex, type IndexChange } from "./report-index";
+import { latestPerAuthor, ReportIndex, type IndexChange } from "./report-index";
+import { errorMessage } from "@/lib/error-message";
 
 export interface RelayConnection {
   url: string;
@@ -42,7 +43,10 @@ export interface RelayTransport extends PublishTransport {
 }
 
 export interface FeedStoreOptions {
+  /** Relays to read from. */
   relays: string[];
+  /** Relays to publish to; defaults to the read relays. */
+  writeRelays?: string[];
   transport: RelayTransport;
   cache: ReportCache;
   minPowBits?: number;
@@ -57,16 +61,14 @@ const MAX_WAIT_MS = 6000;
 const STATUS_POLL_MS = 2000;
 const EMIT_DELAY_MS = 50;
 const MAX_LIVE_REPORTS = 10;
-
-function describe(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
+const QUERY_WAIT_MS = 4000;
 
 export class FeedStore {
   private readonly index = new ReportIndex();
   private readonly listeners = new Set<() => void>();
   private snapshot: FeedSnapshot;
   private emitTimer: ReturnType<typeof setTimeout> | null = null;
+  private live: Report[] = [];
   private stopHandlers: Array<() => void> = [];
   private readonly options: FeedStoreOptions;
 
@@ -77,7 +79,7 @@ export class FeedStore {
       reports: [],
       history: [],
       liveReports: [],
-      relays: options.relays.map((url) => ({ url, isConnected: false })),
+      relays: this.allRelays().map((url) => ({ url, isConnected: false })),
       cacheIssue: null,
     };
   }
@@ -112,14 +114,41 @@ export class FeedStore {
     event: NostrEvent,
     onOutcome: (outcome: RelayOutcome) => void,
   ): Promise<RelayOutcome[]> {
-    const { relays, transport } = this.options;
+    const { writeRelays, relays, transport } = this.options;
     const outcomes = await publishToRelays(
       event,
-      { relays, transport },
+      { relays: writeRelays ?? relays, transport },
       onOutcome,
     );
     if (isPublished(outcomes)) this.ingest(event);
     return outcomes;
+  }
+
+  /** One-off read of stored events, e.g. someone's curation lists. */
+  query(filter: Filter): Promise<NostrEvent[]> {
+    const events: NostrEvent[] = [];
+    let isDone = false;
+    let subscription: { close: () => void } | null = null;
+    return new Promise((resolve) => {
+      const finish = () => {
+        if (isDone) return;
+        isDone = true;
+        clearTimeout(timer);
+        subscription?.close();
+        resolve(events);
+      };
+      const timer = setTimeout(finish, QUERY_WAIT_MS);
+      subscription = this.options.transport.subscribeMany(
+        this.options.relays,
+        filter,
+        {
+          onevent: (event) => events.push(event),
+          oneose: finish,
+          maxWait: QUERY_WAIT_MS,
+        },
+      );
+      if (isDone) subscription.close();
+    });
   }
 
   stop(): void {
@@ -135,7 +164,7 @@ export class FeedStore {
       this.scheduleEmit();
     } catch (error) {
       this.update({
-        cacheIssue: `Couldn't read cached reports: ${describe(error)}`,
+        cacheIssue: `Couldn't read cached reports: ${errorMessage(error)}`,
       });
     }
   }
@@ -145,14 +174,7 @@ export class FeedStore {
     if (!report || change === "duplicate") return;
     void this.persist(event);
     const isLive = change === "current" && !this.snapshot.isLoading;
-    if (isLive) {
-      this.update({
-        liveReports: [report, ...this.snapshot.liveReports].slice(
-          0,
-          MAX_LIVE_REPORTS,
-        ),
-      });
-    }
+    if (isLive) this.live = [report, ...this.live].slice(0, MAX_LIVE_REPORTS);
     this.scheduleEmit();
   }
 
@@ -169,7 +191,9 @@ export class FeedStore {
     try {
       await this.options.cache.save([event]);
     } catch (error) {
-      this.update({ cacheIssue: `Couldn't cache reports: ${describe(error)}` });
+      this.update({
+        cacheIssue: `Couldn't cache reports: ${errorMessage(error)}`,
+      });
     }
   }
 
@@ -180,7 +204,7 @@ export class FeedStore {
 
   private refreshRelays(): void {
     const status = this.options.transport.listConnectionStatus();
-    const relays = this.options.relays.map((url) => ({
+    const relays = this.allRelays().map((url) => ({
       url,
       isConnected: status.get(normalizeURL(url)) === true,
     }));
@@ -197,8 +221,19 @@ export class FeedStore {
     }, EMIT_DELAY_MS);
   }
 
-  private indexed(): Pick<FeedSnapshot, "reports" | "history"> {
-    return { reports: this.index.reports(), history: this.index.history() };
+  private indexed(): Pick<FeedSnapshot, "reports" | "history" | "liveReports"> {
+    const history = this.index.history();
+    const allowed = new Set(history.map((report) => report.id));
+    return {
+      reports: latestPerAuthor(history),
+      history,
+      liveReports: this.live.filter((report) => allowed.has(report.id)),
+    };
+  }
+
+  private allRelays(): string[] {
+    const { relays, writeRelays = [] } = this.options;
+    return [...new Set([...relays, ...writeRelays])];
   }
 
   private update(changes: Partial<FeedSnapshot>): void {

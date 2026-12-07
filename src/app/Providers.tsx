@@ -1,4 +1,3 @@
-import { MotionConfig } from "motion/react";
 import { ThemeProvider } from "next-themes";
 import type { ReactNode } from "react";
 
@@ -7,17 +6,22 @@ import type { FeedStore } from "@/features/feed/feed-store";
 import { FeedProvider } from "@/features/feed/FeedProvider";
 import type { IdentityService } from "@/features/identity/identity-service";
 import { IdentityProvider } from "@/features/identity/IdentityProvider";
+import { MotionPreference } from "@/features/preferences/MotionPreference";
+import type { PreferencesStore } from "@/features/preferences/preferences-store";
+import { PreferencesProvider } from "@/features/preferences/PreferencesProvider";
 
 interface ProvidersProps {
   children: ReactNode;
   feedStore?: FeedStore;
   identityService?: IdentityService;
+  preferencesStore?: PreferencesStore;
 }
 
 export function Providers({
   children,
   feedStore,
   identityService,
+  preferencesStore,
 }: ProvidersProps) {
   return (
     <ThemeProvider
@@ -26,15 +30,17 @@ export function Providers({
       enableSystem
       disableTransitionOnChange
     >
-      <MotionConfig reducedMotion="user">
-        <TooltipProvider>
-          <FeedProvider store={feedStore}>
-            <IdentityProvider service={identityService}>
-              {children}
-            </IdentityProvider>
-          </FeedProvider>
-        </TooltipProvider>
-      </MotionConfig>
+      <PreferencesProvider store={preferencesStore}>
+        <MotionPreference>
+          <TooltipProvider>
+            <FeedProvider store={feedStore}>
+              <IdentityProvider service={identityService}>
+                {children}
+              </IdentityProvider>
+            </FeedProvider>
+          </TooltipProvider>
+        </MotionPreference>
+      </PreferencesProvider>
     </ThemeProvider>
   );
 }

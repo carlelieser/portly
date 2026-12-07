@@ -31,7 +31,7 @@ export function SigningAs() {
     <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
       Signing as <IdentityLabel />
       <Link
-        to="/settings"
+        to="/settings?tab=identity"
         className="text-link underline-offset-4 hover:underline"
       >
         Manage identity

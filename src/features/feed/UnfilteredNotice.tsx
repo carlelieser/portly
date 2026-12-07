@@ -4,6 +4,8 @@ import { Link } from "react-router";
 
 import { Alert, AlertAction, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { isUnfiltered } from "@/features/curation/curation";
+import { usePreferences } from "@/features/preferences/preferences-context";
 
 const STORAGE_KEY = "portly:unfiltered-notice-dismissed";
 
@@ -11,7 +13,8 @@ export function UnfilteredNotice() {
   const [isDismissed, setIsDismissed] = useState(
     () => localStorage.getItem(STORAGE_KEY) === "true",
   );
-  if (isDismissed) return null;
+  const isFiltering = !isUnfiltered(usePreferences());
+  if (isDismissed || isFiltering) return null;
   const dismiss = () => {
     localStorage.setItem(STORAGE_KEY, "true");
     setIsDismissed(true);
@@ -23,7 +26,7 @@ export function UnfilteredNotice() {
         <p>
           Unfiltered: you're seeing every valid report.{" "}
           <Link
-            to="/settings"
+            to="/settings?tab=curation"
             className="text-link underline-offset-4 hover:underline"
           >
             Set up filtering

@@ -3,6 +3,7 @@ import { useMemo } from "react";
 import { Link, useSearchParams } from "react-router";
 
 import { Button } from "@/components/ui/button";
+import { useCuration } from "@/features/curation/use-curation";
 import { useFeed } from "@/features/feed/feed-context";
 import {
   applyFilters,
@@ -24,7 +25,11 @@ export function ReportsPage() {
     () => filtersFromParams(searchParams),
     [searchParams],
   );
-  const allPorts = useMemo(() => summarizePorts(feed.reports), [feed.reports]);
+  const { trusted } = useCuration();
+  const allPorts = useMemo(
+    () => summarizePorts(feed.reports, trusted),
+    [feed.reports, trusted],
+  );
   const visiblePorts = useMemo(
     () => applyFilters(allPorts, filters),
     [allPorts, filters],

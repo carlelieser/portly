@@ -1,4 +1,4 @@
-import { isNewer } from "@/features/feed/report-index";
+import { currentReport, isNewer } from "@/features/feed/report-index";
 import type { Report } from "@/features/reports/report-event";
 import type { PortStatus } from "@/features/reports/status";
 
@@ -31,15 +31,24 @@ function historyEntries(reports: Report[]): HistoryEntry[] {
   return entries.reverse();
 }
 
+/** Trusted authors first, then newest. */
+function byStanding(reports: Report[], trusted: ReadonlySet<string>): Report[] {
+  const isTrusted = (report: Report) => trusted.has(report.pubkey);
+  return [
+    ...newestFirst(reports.filter(isTrusted)),
+    ...newestFirst(reports.filter((report) => !isTrusted(report))),
+  ];
+}
+
 export function portDetails(
   portId: string,
   { reports, history }: { reports: Report[]; history: Report[] },
+  trusted: ReadonlySet<string> = new Set(),
 ): PortDetails | null {
-  const authorReports = newestFirst(
-    reports.filter((report) => report.portId === portId),
-  );
-  const current = authorReports[0];
-  if (!current) return null;
+  const portReports = reports.filter((report) => report.portId === portId);
+  if (portReports.length === 0) return null;
+  const current = currentReport(portReports, trusted);
+  const authorReports = byStanding(portReports, trusted);
   const portHistory = history.filter((report) => report.portId === portId);
   return {
     portId,

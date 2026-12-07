@@ -65,7 +65,7 @@ export function Moderation() {
         reports should set a port's status, mute ones you don't want to see, or
         subscribe to lists that other people publish. Portly ships with no
         default list, so no one decides what everyone sees. Manage yours in{" "}
-        <Link to="/settings" className="text-link hover:underline">
+        <Link to="/settings?tab=curation" className="text-link hover:underline">
           Settings
         </Link>
         .
