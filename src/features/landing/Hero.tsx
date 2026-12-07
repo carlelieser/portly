@@ -22,7 +22,7 @@ export function Hero() {
       <div className="relative rounded-full border bg-background/60 px-4 py-1 text-sm backdrop-blur">
         <AnimatedShinyText className="inline-flex items-center gap-1.5">
           <Sparkles className="size-3.5" aria-hidden="true" />
-          Community-run · Free · Open source
+          Decentralized · Free · Open source
         </AnimatedShinyText>
       </div>
       <h1 className="relative max-w-3xl text-4xl font-semibold tracking-tight text-balance md:text-6xl">
