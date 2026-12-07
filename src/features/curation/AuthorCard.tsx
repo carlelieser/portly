@@ -1,7 +1,8 @@
-import { BadgeCheck, Copy, ListPlus, VolumeX } from "lucide-react";
+import { BadgeCheck, Copy, ListPlus, ListX, VolumeX } from "lucide-react";
 import { npubEncode } from "nostr-tools/nip19";
 import { useState } from "react";
 
+import { EmptyState } from "@/components/EmptyState";
 import { Identicon } from "@/components/Identicon";
 import { Button } from "@/components/ui/button";
 import {
@@ -71,7 +72,8 @@ function listSummary(list: AuthorList): string {
   if (list.status === "loading") return "Looking for their list…";
   if (list.status === "error")
     return `Couldn't look up their list: ${list.message}`;
-  if (list.status === "none") return "They haven't published a list.";
+  // Shown only while subscribed: otherwise "none" is an empty state.
+  if (list.status === "none") return "They no longer publish a list.";
   const { trusted, muted } = list.subscription;
   return `Their list trusts ${trusted.length} and mutes ${muted.length}.`;
 }
@@ -81,6 +83,16 @@ function ListSection({ pubkey, list }: { pubkey: string; list: AuthorList }) {
     (subscription) => subscription.pubkey === pubkey,
   );
   const { subscribe, unsubscribe } = useSubscriptionActions();
+  if (list.status === "none" && !isSubscribed) {
+    return (
+      <EmptyState
+        Icon={ListX}
+        title="No list yet"
+        hint="When they share who they trust and mute, you can subscribe here."
+        isCompact
+      />
+    );
+  }
   return (
     <div className="space-y-2">
       <p className="text-sm text-muted-foreground" role="status">

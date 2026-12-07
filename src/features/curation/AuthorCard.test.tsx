@@ -57,7 +57,7 @@ describe("AuthorCard", () => {
     transport.answerQuery([]);
 
     expect(
-      await screen.findByText("They haven't published a list."),
+      await screen.findByRole("heading", { name: "No list yet" }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /Subscribe to their list/ }),
