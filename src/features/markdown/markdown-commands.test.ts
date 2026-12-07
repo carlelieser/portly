@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { applyCommand, type TextSelection } from "./markdown-commands";
+import {
+  activeCommands,
+  applyCommand,
+  type TextSelection,
+} from "./markdown-commands";
 
 function select(value: string, selected: string): TextSelection {
   const start = value.indexOf(selected);
@@ -23,6 +27,17 @@ describe("applyCommand", () => {
     const once = applyCommand(select("fix audio", "audio"), "italic");
 
     expect(applyCommand(once, "italic")).toEqual(select("fix audio", "audio"));
+  });
+
+  it("unwraps the span the caret sits in", () => {
+    const value = "fix **audio** now";
+    const caret = value.indexOf("dio");
+
+    expect(applyCommand({ value, start: caret, end: caret }, "bold")).toEqual({
+      value: "fix audio now",
+      start: caret - 2,
+      end: caret - 2,
+    });
   });
 
   it("inserts a link and selects its address", () => {
@@ -49,5 +64,34 @@ describe("applyCommand", () => {
       start: 2,
       end: 2,
     });
+  });
+});
+
+describe("activeCommands", () => {
+  const caretAt = (value: string, text: string): TextSelection => {
+    const index = value.indexOf(text);
+    return { value, start: index, end: index };
+  };
+
+  it("reports the spans enclosing the caret", () => {
+    const value = "- **bold _both_** plain";
+
+    expect(activeCommands(caretAt(value, "oth"))).toEqual([
+      "bold",
+      "italic",
+      "list",
+    ]);
+  });
+
+  it("reports nothing outside a span", () => {
+    expect(activeCommands(caretAt("**bold** plain `x`", "lain"))).toEqual([]);
+  });
+
+  it("reports an empty span just created", () => {
+    expect(activeCommands({ value: "``", start: 1, end: 1 })).toEqual(["code"]);
+  });
+
+  it("ignores markers on other lines", () => {
+    expect(activeCommands(caretAt("**open\nnext**", "ext"))).toEqual([]);
   });
 });
