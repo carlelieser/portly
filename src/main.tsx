@@ -1,10 +1,20 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "./index.css";
-import App from "./App.tsx";
+import { createHashRouter, RouterProvider } from "react-router";
 
-createRoot(document.getElementById("root")!).render(
+import { Providers } from "@/app/Providers";
+import { routes } from "@/app/routes";
+
+import "./index.css";
+
+const root = document.getElementById("root");
+if (!root)
+  throw new Error("Mount Portly: #root element missing from index.html");
+
+createRoot(root).render(
   <StrictMode>
-    <App />
+    <Providers>
+      <RouterProvider router={createHashRouter(routes)} />
+    </Providers>
   </StrictMode>,
 );

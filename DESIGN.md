@@ -115,7 +115,8 @@ Shared by every page via `src/app/AppShell.tsx`.
 Add components with the shadcn CLI only. Generated files (shadcn and
 Magic UI) live in `src/components/ui`, are excluded from linting, and are edited
 only to apply tokens. The `cn` class helper is `src/lib/cn.ts`. A dev gallery of
-every Magic UI component lives in `src/dev`.
+every Magic UI component and status badge lives in `src/dev`, served at
+`#/dev/gallery` and loaded only when visited.
 
 ### shadcn/ui
 
