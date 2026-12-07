@@ -1,8 +1,6 @@
-import { Plus } from "lucide-react";
 import { useMemo } from "react";
-import { Link, useSearchParams } from "react-router";
+import { useSearchParams } from "react-router";
 
-import { Button } from "@/components/ui/button";
 import { useCuration } from "@/features/curation/use-curation";
 import { useFeed } from "@/features/feed/feed-context";
 import {
@@ -15,6 +13,7 @@ import {
 import { FeedResults } from "@/features/feed/FeedResults";
 import { FilterBar } from "@/features/feed/FilterBar";
 import { LiveStrip } from "@/features/feed/LiveStrip";
+import { ReportsBanner } from "@/features/feed/ReportsBanner";
 import { summarizePorts } from "@/features/feed/report-index";
 import { UnfilteredNotice } from "@/features/feed/UnfilteredNotice";
 
@@ -39,19 +38,10 @@ export function ReportsPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-semibold">Reports</h1>
-          <p className="text-sm text-muted-foreground">
-            {allPorts.length} {allPorts.length === 1 ? "port" : "ports"}
-          </p>
-        </div>
-        <Button asChild>
-          <Link to="/submit">
-            <Plus /> Submit report
-          </Link>
-        </Button>
-      </header>
+      <ReportsBanner
+        portCount={allPorts.length}
+        reportCount={feed.reports.length}
+      />
       <FilterBar
         filters={filters}
         onChange={(changes) => setFilters({ ...filters, ...changes })}
