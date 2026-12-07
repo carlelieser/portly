@@ -1,21 +1,23 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
-import { describe, expect, it } from "vitest";
+import { act } from "react";
+import { describe, expect, it, vi } from "vitest";
 
 import { fakeFeedStore } from "@/features/feed/testing/fake-relays";
 
-import { LANDING_PAGE, NAV_ITEMS, PLACEHOLDER_PAGES } from "./navigation";
+import { NAV_ITEMS, PLACEHOLDER_PAGES } from "./navigation";
 import { Providers } from "./Providers";
 import { routes } from "./routes";
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
-  return render(
+  render(
     <Providers feedStore={fakeFeedStore().store}>
       <RouterProvider router={router} />
     </Providers>,
   );
+  return router;
 }
 
 const STATIC_PAGES = PLACEHOLDER_PAGES.filter(
@@ -27,7 +29,10 @@ describe("routes", () => {
     renderAt("/");
 
     expect(
-      screen.getByRole("heading", { level: 1, name: LANDING_PAGE.title }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: /Community port progress/,
+      }),
     ).toBeInTheDocument();
   });
 
@@ -111,5 +116,15 @@ describe("app shell", () => {
     renderAt("/");
 
     expect(screen.getByText("Local build")).toBeInTheDocument();
+  });
+
+  it("starts each new page at the top", async () => {
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const router = renderAt("/");
+
+    await act(() => router.navigate("/reports"));
+
+    expect(scrollTo).toHaveBeenLastCalledWith(0, 0);
+    scrollTo.mockRestore();
   });
 });

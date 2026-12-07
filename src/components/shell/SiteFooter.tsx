@@ -66,7 +66,7 @@ export function SiteFooter({ location }: { location: BuildLocation }) {
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <BuildId location={location} />
           <GatewayMenu location={location} />
-          <Link to="/about" className="text-link hover:underline">
+          <Link to="/about#mirror" className="text-link hover:underline">
             Mirror it
           </Link>
         </div>

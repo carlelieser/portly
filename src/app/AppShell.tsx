@@ -1,4 +1,4 @@
-import { Outlet } from "react-router";
+import { Outlet, ScrollRestoration } from "react-router";
 
 import { SiteFooter } from "@/components/shell/SiteFooter";
 import { SiteHeader } from "@/components/shell/SiteHeader";
@@ -17,6 +17,7 @@ export function AppShell() {
       </main>
       <SiteFooter location={location} />
       <Toaster position="bottom-right" />
+      <ScrollRestoration getKey={(entry) => entry.pathname} />
     </div>
   );
 }
