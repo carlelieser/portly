@@ -3,8 +3,8 @@ import { Link, useNavigate } from "react-router";
 
 import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern";
 import { AnimatedShinyText } from "@/components/ui/animated-shiny-text";
-import { Button } from "@/components/ui/button";
 import { DiaTextReveal } from "@/components/ui/dia-text-reveal";
+import { RainbowButton } from "@/components/ui/rainbow-button";
 import { ShimmerButton } from "@/components/ui/shimmer-button";
 
 const HERO_PLATFORMS = ["Switch", "Linux", "Android", "the web", "macOS"];
@@ -37,15 +37,21 @@ export function Hero() {
         No servers to seize. No company in the middle.
       </p>
       <div className="relative flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+        <RainbowButton
+          size="lg"
+          className="h-12 w-full rounded-full text-base sm:w-auto"
+          asChild
+        >
+          <Link to="/reports">
+            Browse ports <ArrowRight aria-hidden="true" />
+          </Link>
+        </RainbowButton>
         <ShimmerButton
           className="w-full sm:w-auto"
-          onClick={() => void navigate("/reports")}
+          onClick={() => void navigate("/submit")}
         >
-          Browse ports <ArrowRight className="ml-2 size-4" />
+          Submit a report
         </ShimmerButton>
-        <Button variant="outline" size="lg" className="h-12" asChild>
-          <Link to="/submit">Submit a report</Link>
-        </Button>
       </div>
     </section>
   );
