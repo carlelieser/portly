@@ -8,13 +8,6 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 
 import type { ReportDraft } from "./report-draft";
@@ -93,54 +86,6 @@ export function TextAreaField({
             placeholder={placeholder}
             aria-invalid={fieldState.invalid}
           />
-          <FieldError errors={[fieldState.error]} />
-        </Field>
-      )}
-    />
-  );
-}
-
-export interface ChoiceOption {
-  value: string;
-  label: string;
-}
-
-interface ChoiceFieldProps {
-  name: TextName;
-  label: string;
-  options: ChoiceOption[];
-}
-
-export function ChoiceField({ name, label, options }: ChoiceFieldProps) {
-  const { control } = useFormContext<ReportDraft>();
-  return (
-    <Controller
-      name={name}
-      control={control}
-      render={({ field, fieldState }) => (
-        <Field data-invalid={fieldState.invalid}>
-          <FieldLabel htmlFor={name}>{label}</FieldLabel>
-          <Select
-            name={field.name}
-            value={field.value}
-            onValueChange={field.onChange}
-          >
-            <SelectTrigger
-              id={name}
-              onBlur={field.onBlur}
-              aria-invalid={fieldState.invalid}
-              className="w-full"
-            >
-              <SelectValue placeholder={`Choose ${label.toLowerCase()}`} />
-            </SelectTrigger>
-            <SelectContent>
-              {options.map((option) => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
           <FieldError errors={[fieldState.error]} />
         </Field>
       )}
