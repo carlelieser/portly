@@ -39,7 +39,7 @@ describe("AboutPage", () => {
       ).toBeInTheDocument();
     }
     expect(
-      screen.getByRole("link", { name: "https://portly.eth.limo" }),
+      screen.getByRole("link", { name: "https://portlyapp.eth.limo" }),
     ).toBeInTheDocument();
   });
 

@@ -9,7 +9,7 @@ describe("formatSummary", () => {
   it("lists the CID, steps, every gateway once, and the ENS value", () => {
     const text = formatSummary({
       cid: CID,
-      ensName: "portly.eth",
+      ensName: "portlyapp.eth",
       arweaveTxId: TX,
       steps: [
         { name: "Kubo node", status: "done", detail: "imported and pinned" },
@@ -22,13 +22,17 @@ describe("formatSummary", () => {
     expect(text).toContain("✗ Arweave: no credits");
     expect(text).toContain(`https://${CID}.ipfs.dweb.link`);
     expect(text).toContain(`https://arweave.net/${TX}`);
-    expect(text.match(/portly\.eth\.limo/g)).toHaveLength(1);
+    expect(text.match(/portlyapp\.eth\.limo/g)).toHaveLength(1);
     expect(text).toContain("0xe30101701220");
-    expect(text).toContain("https://app.ens.domains/portly.eth?tab=records");
+    expect(text).toContain("https://app.ens.domains/portlyapp.eth?tab=records");
   });
 
   it("says when nothing was published", () => {
-    const text = formatSummary({ cid: CID, ensName: "portly.eth", steps: [] });
+    const text = formatSummary({
+      cid: CID,
+      ensName: "portlyapp.eth",
+      steps: [],
+    });
 
     expect(text).toContain("(dry run: nothing published)");
     expect(text).toContain("Arweave tx  (not uploaded)");

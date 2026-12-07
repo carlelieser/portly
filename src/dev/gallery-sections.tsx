@@ -206,7 +206,7 @@ export function TerminalEffects() {
     <Terminal>
       <TypingAnimation>&gt; ipfs://bafy…x3k</TypingAnimation>
       <AnimatedSpan>✔ https://bafy…x3k.ipfs.dweb.link</AnimatedSpan>
-      <AnimatedSpan>✔ https://portly.eth.limo</AnimatedSpan>
+      <AnimatedSpan>✔ https://portlyapp.eth.limo</AnimatedSpan>
     </Terminal>
   );
 }

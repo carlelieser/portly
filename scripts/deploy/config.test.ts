@@ -9,7 +9,7 @@ describe("readDeployConfig", () => {
   it("defaults to no targets beyond the printed ENS value", () => {
     expect(readDeployConfig({})).toEqual({
       siteDir: "dist",
-      ensName: "portly.eth",
+      ensName: "portlyapp.eth",
       kubo: undefined,
       remoteNodes: [],
       pinningServices: [],

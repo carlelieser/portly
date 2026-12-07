@@ -1,7 +1,7 @@
 export type BuildLocation =
   | { kind: "ipfs"; cid: string }
   | { kind: "arweave"; txId: string }
-  /** An ENS gateway such as portly.eth.limo; `cid` once the gateway names it. */
+  /** An ENS gateway such as portlyapp.eth.limo; `cid` once the gateway names it. */
   | { kind: "ens"; name: string; cid?: string }
   /** Any other host, such as a DNSLink domain; `cid` once it names it. */
   | { kind: "domain"; name: string; cid?: string }
@@ -18,7 +18,7 @@ const ARWEAVE_HOSTS = new Set(["arweave.net", "ar-io.net", "arweave.dev"]);
 const ENS_GATEWAY_SUFFIXES = [".limo", ".link"];
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
-export const CANONICAL_ENS_URL = "https://portly.eth.limo";
+export const CANONICAL_ENS_URL = "https://portlyapp.eth.limo";
 
 function fromSubdomainGateway(hostname: string): BuildLocation | null {
   const [label, namespace] = hostname.split(".");
@@ -75,7 +75,10 @@ export function servedCid(location: BuildLocation): string | null {
   return null;
 }
 
-const ENS_MIRROR: Mirror = { label: "portly.eth.limo", url: CANONICAL_ENS_URL };
+const ENS_MIRROR: Mirror = {
+  label: "portlyapp.eth.limo",
+  url: CANONICAL_ENS_URL,
+};
 
 function ipfsMirrors(cid: string): Mirror[] {
   return [
