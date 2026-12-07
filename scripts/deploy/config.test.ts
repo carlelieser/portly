@@ -1,3 +1,6 @@
+import { homedir } from "node:os";
+import path from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { readDeployConfig } from "./config.ts";
@@ -52,6 +55,14 @@ describe("readDeployConfig", () => {
   it("rejects half a Cloudflare setup", () => {
     expect(() => readDeployConfig({ CLOUDFLARE_ZONE_ID: "zone" })).toThrow(
       "Set both CLOUDFLARE_ZONE_ID and CLOUDFLARE_API_TOKEN",
+    );
+  });
+
+  it("expands a home-relative wallet path", () => {
+    const config = readDeployConfig({ ARWEAVE_JWK_PATH: "~/keys/wallet.json" });
+
+    expect(config.arweaveJwkPath).toBe(
+      path.join(homedir(), "keys/wallet.json"),
     );
   });
 });

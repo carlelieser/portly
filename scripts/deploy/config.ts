@@ -1,3 +1,6 @@
+import { homedir } from "node:os";
+import path from "node:path";
+
 /**
  * Deploy settings from environment variables. Every target is optional: the
  * deploy runs the steps whose settings are present and skips the rest.
@@ -35,6 +38,12 @@ export interface DeployConfig {
 }
 
 type Env = Record<string, string | undefined>;
+
+/** Env files don't expand `~`, so a home-relative path is expanded here. */
+function expandHome(file: string | undefined): string | undefined {
+  if (!file?.startsWith("~/")) return file;
+  return path.join(homedir(), file.slice(2));
+}
 
 function parsePinningServices(raw: string | undefined): PinningService[] {
   if (!raw) return [];
@@ -75,7 +84,7 @@ export function readDeployConfig(env: Env): DeployConfig {
       : undefined,
     pinningServices: parsePinningServices(env.PINNING_SERVICES),
     origins: (env.IPFS_ORIGINS ?? "").split(",").filter(Boolean),
-    arweaveJwkPath: env.ARWEAVE_JWK_PATH,
+    arweaveJwkPath: expandHome(env.ARWEAVE_JWK_PATH),
     dnslinkDomain: env.DNSLINK_DOMAIN,
     cloudflare: parseCloudflare(env),
   };
