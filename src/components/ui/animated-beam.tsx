@@ -87,10 +87,12 @@ export const AnimatedBeam: React.FC<AnimatedBeamProps> = ({
         const endY =
           rectB.top - containerRect.top + rectB.height / 2 + endYOffset;
 
-        const controlY = startY - curvature;
-        const d = `M ${startX},${startY} Q ${
-          (startX + endX) / 2
-        },${controlY} ${endX},${endY}`;
+        // A cubic curve that leaves and arrives horizontally, so beams fanning
+        // out and beams converging are mirror images of each other.
+        const midX = (startX + endX) / 2;
+        const d = `M ${startX},${startY} C ${midX},${startY - curvature} ${midX},${
+          endY - curvature
+        } ${endX},${endY}`;
         setPathD(d);
       }
     };
