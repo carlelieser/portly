@@ -151,9 +151,13 @@ export function ReportForm({ games, onSubmit }: ReportFormProps) {
       <PortSection games={games} />
       <ProgressSection />
       <DetailsSection />
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t pt-6">
+      <div className="flex flex-col gap-4">
         <SigningAs />
-        <Button type="submit" disabled={!formState.isValid}>
+        <Button
+          type="submit"
+          className="self-end"
+          disabled={!formState.isValid}
+        >
           Publish
         </Button>
       </div>
