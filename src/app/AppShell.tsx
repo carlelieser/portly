@@ -3,12 +3,12 @@ import { Outlet, ScrollRestoration } from "react-router";
 import { SiteFooter } from "@/components/shell/SiteFooter";
 import { SiteHeader } from "@/components/shell/SiteHeader";
 import { Toaster } from "@/components/ui/sonner";
-import { detectBuildLocation } from "@/features/build/build-location";
+import { useBuildLocation } from "@/features/build/use-build-location";
 import { useRefreshSubscriptions } from "@/features/curation/use-refresh-subscriptions";
 import { useFeed } from "@/features/feed/feed-context";
 
 export function AppShell() {
-  const location = detectBuildLocation(window.location.href);
+  const location = useBuildLocation();
   const { relays } = useFeed();
   useRefreshSubscriptions();
   return (

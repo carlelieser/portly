@@ -1,15 +1,12 @@
 import { Check } from "lucide-react";
-import { useMemo } from "react";
 
 import {
   AnimatedSpan,
   Terminal,
   TypingAnimation,
 } from "@/components/ui/terminal";
-import {
-  detectBuildLocation,
-  mirrorsFor,
-} from "@/features/build/build-location";
+import { mirrorsFor, servedCid } from "@/features/build/build-location";
+import { useBuildLocation } from "@/features/build/use-build-location";
 
 const POINTS = [
   "The app is a static bundle on IPFS and Arweave, addressed by its content hash.",
@@ -18,12 +15,10 @@ const POINTS = [
 ];
 
 function useMirrorAddresses(): string[] {
-  return useMemo(() => {
-    const location = detectBuildLocation(window.location.href);
-    const urls = mirrorsFor(location).map((mirror) => mirror.url);
-    const ipfs = location.kind === "ipfs" ? [`ipfs://${location.cid}`] : [];
-    return [...ipfs, ...urls];
-  }, []);
+  const location = useBuildLocation();
+  const cid = servedCid(location);
+  const urls = mirrorsFor(location).map((mirror) => mirror.url);
+  return cid ? [`ipfs://${cid}`, ...urls] : urls;
 }
 
 export function Mirrors() {
