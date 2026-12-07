@@ -13,7 +13,7 @@ export function NoRelays() {
         Retry
       </Button>
       <Button variant="outline" asChild>
-        <Link to="/settings">Relay settings</Link>
+        <Link to="/settings?tab=relays">Relay settings</Link>
       </Button>
     </ErrorState>
   );

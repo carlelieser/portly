@@ -23,7 +23,7 @@ export function UnfilteredNotice() {
         <p>
           Unfiltered: you're seeing every valid report.{" "}
           <Link
-            to="/settings"
+            to="/settings?tab=curation"
             className="text-link underline-offset-4 hover:underline"
           >
             Set up filtering

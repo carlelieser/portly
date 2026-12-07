@@ -109,7 +109,7 @@ export function HowItWorks() {
           className="md:col-span-2"
           Icon={Filter}
           description="Subscribe to curation lists you trust, or none at all. No one decides for everyone."
-          href="#/settings"
+          href="#/settings?tab=curation"
           cta="Set up filtering"
           background={<FilterMock />}
         />
