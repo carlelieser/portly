@@ -278,7 +278,7 @@ export const Terminal = ({
     <div
       ref={containerRef}
       className={cn(
-        "z-0 h-full max-h-100 w-full max-w-lg rounded-xl border border-border bg-background",
+        "z-0 h-full max-h-100 w-full max-w-lg min-w-0 rounded-xl border border-border bg-background",
         className,
       )}
     >
@@ -289,8 +289,9 @@ export const Terminal = ({
           <div className="h-2 w-2 rounded-full bg-green-500"></div>
         </div>
       </div>
-      <pre className="p-4">
-        <code className="grid gap-y-1 overflow-auto">{wrappedChildren}</code>
+      {/* Long lines scroll sideways instead of widening the page. */}
+      <pre className="overflow-x-auto p-4">
+        <code className="grid w-max min-w-full gap-y-1">{wrappedChildren}</code>
       </pre>
     </div>
   );
