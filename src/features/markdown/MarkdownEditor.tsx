@@ -94,11 +94,13 @@ export interface MarkdownEditorProps {
   onBlur: () => void;
   inputRef: Ref<HTMLTextAreaElement>;
   isInvalid: boolean;
+  placeholder?: string;
 }
 
 /** A plain text area with formatting toggles and a rendered preview. */
 export function MarkdownEditor(props: MarkdownEditorProps) {
-  const { id, value, onChange, onBlur, inputRef, isInvalid } = props;
+  const { id, value, onChange, onBlur, inputRef, isInvalid, placeholder } =
+    props;
   const textarea = useRef<HTMLTextAreaElement | null>(null);
   const { caret, syncCaret, run, onKeyDown } = useCommands(textarea, onChange);
   const [mode, setMode] = useState<Mode>("write");
@@ -132,7 +134,7 @@ export function MarkdownEditor(props: MarkdownEditorProps) {
           onBlur={onBlur}
           onKeyDown={onKeyDown}
           className="block min-h-28 w-full resize-y bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground"
-          placeholder="Markdown supported: **bold**, _italic_, `code`, lists, and links"
+          placeholder={placeholder}
         />
       ) : (
         <Preview value={value} />

@@ -118,8 +118,14 @@ function DetailsSection() {
           name="issues"
           label="Known issues"
           maxLength={LIMITS.issues}
+          placeholder="What's broken or missing? For example: audio crackles in later levels, no controller rumble."
         />
-        <MarkdownField name="notes" label="Notes" maxLength={LIMITS.notes} />
+        <MarkdownField
+          name="notes"
+          label="Notes"
+          maxLength={LIMITS.notes}
+          placeholder="Anything else players should know, like setup steps, performance tips, or credits."
+        />
         <OriginalFilesConfirmation />
       </FieldGroup>
     </FieldSet>

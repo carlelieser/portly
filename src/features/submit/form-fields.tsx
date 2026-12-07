@@ -57,9 +57,15 @@ interface MarkdownFieldProps {
   name: TextName;
   label: string;
   maxLength: number;
+  placeholder: string;
 }
 
-export function MarkdownField({ name, label, maxLength }: MarkdownFieldProps) {
+export function MarkdownField({
+  name,
+  label,
+  maxLength,
+  placeholder,
+}: MarkdownFieldProps) {
   const { control } = useFormContext<ReportDraft>();
   return (
     <Controller
@@ -80,6 +86,7 @@ export function MarkdownField({ name, label, maxLength }: MarkdownFieldProps) {
             onBlur={field.onBlur}
             inputRef={field.ref}
             isInvalid={fieldState.invalid}
+            placeholder={placeholder}
           />
           <FieldError errors={[fieldState.error]} />
         </Field>
