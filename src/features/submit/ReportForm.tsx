@@ -2,7 +2,7 @@ import { Check, ShieldAlert } from "lucide-react";
 import { Controller, useFormContext, useWatch } from "react-hook-form";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
+import { RainbowButton } from "@/components/ui/rainbow-button";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   Field,
@@ -153,13 +153,13 @@ export function ReportForm({ games, onSubmit }: ReportFormProps) {
       <DetailsSection />
       <div className="flex flex-col gap-4">
         <SigningAs />
-        <Button
+        <RainbowButton
           type="submit"
           className="self-end"
           disabled={!formState.isValid}
         >
           Publish
-        </Button>
+        </RainbowButton>
       </div>
     </form>
   );
