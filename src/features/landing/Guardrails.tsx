@@ -1,6 +1,11 @@
 import { FileX, KeyRound, Link2, type LucideIcon } from "lucide-react";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 
 interface Guardrail {
   title: string;
@@ -36,12 +41,10 @@ export function Guardrails() {
         {GUARDRAILS.map(({ title, body, Icon }) => (
           <Card key={title}>
             <CardHeader>
-              <Icon className="size-6 text-primary" aria-hidden="true" />
+              <Icon className="mb-3 size-6 text-primary" aria-hidden="true" />
               <CardTitle>{title}</CardTitle>
+              <CardDescription>{body}</CardDescription>
             </CardHeader>
-            <CardContent className="text-sm text-muted-foreground">
-              {body}
-            </CardContent>
           </Card>
         ))}
       </div>
