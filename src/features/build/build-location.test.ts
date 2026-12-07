@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { detectBuildLocation, mirrorsFor } from "./build-location";
+import {
+  cidFromIpfsPath,
+  detectBuildLocation,
+  mirrorsFor,
+} from "./build-location";
 
 const CID = "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi";
 const TX_ID = "bNbA3TEQVL60xlgCcqdz4ZPHFZ711cZ3hmkpGttDt_U";
@@ -36,13 +40,32 @@ describe("detectBuildLocation", () => {
     });
   });
 
-  it("returns unknown for local and other hosts", () => {
+  it("returns unknown for a local build", () => {
     expect(detectBuildLocation("http://localhost:5173/")).toEqual({
       kind: "unknown",
     });
-    expect(detectBuildLocation("https://example.com/ipfs/not-a-cid")).toEqual({
+    expect(detectBuildLocation("http://127.0.0.1:4173/")).toEqual({
       kind: "unknown",
     });
+  });
+
+  it("treats any other host as a domain, such as one using DNSLink", () => {
+    expect(detectBuildLocation("https://example.com/ipfs/not-a-cid")).toEqual({
+      kind: "domain",
+      name: "example.com",
+    });
+  });
+});
+
+describe("cidFromIpfsPath", () => {
+  it("reads the CID from a gateway's X-Ipfs-Path header", () => {
+    expect(cidFromIpfsPath(`/ipfs/${CID}/index.html`)).toBe(CID);
+  });
+
+  it("ignores missing and non-IPFS paths", () => {
+    expect(cidFromIpfsPath(null)).toBeNull();
+    expect(cidFromIpfsPath("/ipns/portly.eth/")).toBeNull();
+    expect(cidFromIpfsPath("/ipfs/not-a-cid/")).toBeNull();
   });
 });
 
@@ -60,5 +83,15 @@ describe("mirrorsFor", () => {
     expect(mirrorsFor({ kind: "unknown" })).toEqual([
       { label: "portly.eth.limo", url: "https://portly.eth.limo" },
     ]);
+  });
+
+  it("lists IPFS gateways once a named host reports its CID", () => {
+    const urls = mirrorsFor({
+      kind: "domain",
+      name: "portly.example",
+      cid: CID,
+    }).map((mirror) => mirror.url);
+
+    expect(urls).toContain(`https://ipfs.io/ipfs/${CID}/`);
   });
 });

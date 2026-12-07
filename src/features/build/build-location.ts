@@ -1,7 +1,10 @@
 export type BuildLocation =
   | { kind: "ipfs"; cid: string }
   | { kind: "arweave"; txId: string }
-  | { kind: "ens"; name: string }
+  /** An ENS gateway such as portly.eth.limo; `cid` once the gateway names it. */
+  | { kind: "ens"; name: string; cid?: string }
+  /** Any other host, such as a DNSLink domain; `cid` once it names it. */
+  | { kind: "domain"; name: string; cid?: string }
   | { kind: "unknown" };
 
 export interface Mirror {
@@ -13,6 +16,7 @@ const CID_PATTERN = /^(bafy[a-z2-7]{50,}|Qm[1-9A-HJ-NP-Za-km-z]{44})$/;
 const ARWEAVE_TX_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 const ARWEAVE_HOSTS = new Set(["arweave.net", "ar-io.net", "arweave.dev"]);
 const ENS_GATEWAY_SUFFIXES = [".limo", ".link"];
+const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 export const CANONICAL_ENS_URL = "https://portly.eth.limo";
 
@@ -41,32 +45,55 @@ function fromEnsGateway(hostname: string): BuildLocation | null {
     : null;
 }
 
+function fromHost(hostname: string): BuildLocation {
+  const isLocal = LOCAL_HOSTS.has(hostname) || hostname.endsWith(".localhost");
+  return isLocal ? { kind: "unknown" } : { kind: "domain", name: hostname };
+}
+
 export function detectBuildLocation(href: string): BuildLocation {
   const url = new URL(href);
   return (
     fromSubdomainGateway(url.hostname) ??
     fromPath(url) ??
-    fromEnsGateway(url.hostname) ?? { kind: "unknown" }
+    fromEnsGateway(url.hostname) ??
+    fromHost(url.hostname)
   );
 }
 
-export function mirrorsFor(location: BuildLocation): Mirror[] {
-  const ens: Mirror = { label: "portly.eth.limo", url: CANONICAL_ENS_URL };
-  switch (location.kind) {
-    case "ipfs":
-      return [
-        { label: "dweb.link", url: `https://${location.cid}.ipfs.dweb.link` },
-        { label: "w3s.link", url: `https://${location.cid}.ipfs.w3s.link` },
-        { label: "ipfs.io", url: `https://ipfs.io/ipfs/${location.cid}/` },
-        ens,
-      ];
-    case "arweave":
-      return [
-        { label: "arweave.net", url: `https://arweave.net/${location.txId}` },
-        { label: "ar-io.net", url: `https://ar-io.net/${location.txId}` },
-        ens,
-      ];
-    default:
-      return [ens];
+/** Reads the CID from a gateway's `X-Ipfs-Path` header, e.g. `/ipfs/<cid>/`. */
+export function cidFromIpfsPath(header: string | null): string | null {
+  const [namespace, cid] = (header ?? "").split("/").filter(Boolean);
+  return namespace === "ipfs" && CID_PATTERN.test(cid ?? "") ? cid! : null;
+}
+
+/** The CID this copy is served from, when known. */
+export function servedCid(location: BuildLocation): string | null {
+  if (location.kind === "ipfs") return location.cid;
+  if (location.kind === "ens" || location.kind === "domain") {
+    return location.cid ?? null;
   }
+  return null;
+}
+
+const ENS_MIRROR: Mirror = { label: "portly.eth.limo", url: CANONICAL_ENS_URL };
+
+function ipfsMirrors(cid: string): Mirror[] {
+  return [
+    { label: "dweb.link", url: `https://${cid}.ipfs.dweb.link` },
+    { label: "w3s.link", url: `https://${cid}.ipfs.w3s.link` },
+    { label: "ipfs.io", url: `https://ipfs.io/ipfs/${cid}/` },
+    ENS_MIRROR,
+  ];
+}
+
+export function mirrorsFor(location: BuildLocation): Mirror[] {
+  if (location.kind === "arweave") {
+    return [
+      { label: "arweave.net", url: `https://arweave.net/${location.txId}` },
+      { label: "ar-io.net", url: `https://ar-io.net/${location.txId}` },
+      ENS_MIRROR,
+    ];
+  }
+  const cid = servedCid(location);
+  return cid ? ipfsMirrors(cid) : [ENS_MIRROR];
 }
