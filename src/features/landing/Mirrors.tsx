@@ -25,14 +25,10 @@ function useMirrorScript(): ScriptLine[] {
 
 function TerminalLine({ line }: { line: ScriptLine }) {
   if (line.kind === "command") {
-    return (
-      <TypingAnimation duration={25}>{line.text}</TypingAnimation>
-    );
+    return <TypingAnimation duration={25}>{line.text}</TypingAnimation>;
   }
   return (
-    <AnimatedSpan className="text-muted-foreground">
-      {line.text}
-    </AnimatedSpan>
+    <AnimatedSpan className="text-muted-foreground">{line.text}</AnimatedSpan>
   );
 }
 
