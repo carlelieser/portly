@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 4173;
+import { GATEWAY_PATH, GATEWAY_PORT } from "./e2e/gateway-port";
 import { E2E_POW_BITS, MOCK_RELAY_PORT } from "./e2e/relay-port";
 
 export default defineConfig({
@@ -29,6 +30,12 @@ export default defineConfig({
         VITE_POW_BITS: String(E2E_POW_BITS),
         VITE_POW_NEW_AUTHOR_BITS: String(E2E_POW_BITS + 2),
       },
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: "node e2e/gateway-server.mjs",
+      port: GATEWAY_PORT,
+      env: { GATEWAY_PORT: String(GATEWAY_PORT), GATEWAY_PATH },
       reuseExistingServer: !process.env.CI,
     },
   ],
