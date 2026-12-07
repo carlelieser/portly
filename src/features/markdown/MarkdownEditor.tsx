@@ -111,7 +111,7 @@ export function MarkdownEditor(props: MarkdownEditorProps) {
       className="overflow-hidden rounded-md border bg-transparent shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 data-[invalid=true]:border-destructive dark:bg-input/30"
       data-invalid={isInvalid}
     >
-      <div className="flex items-center justify-between gap-2 border-b px-1.5 py-1">
+      <div className="flex items-center justify-between gap-2 px-1.5 py-1">
         <ModeToggle mode={mode} onModeChange={setMode} />
         {mode === "write" ? (
           <MarkdownToolbar
