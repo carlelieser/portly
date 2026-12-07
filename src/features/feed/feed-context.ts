@@ -1,4 +1,12 @@
-import { createContext, useContext, useSyncExternalStore } from "react";
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useSyncExternalStore,
+} from "react";
+
+import { moderateFeed } from "@/features/curation/curation";
+import { useCuration } from "@/features/curation/use-curation";
 
 import type { FeedSnapshot, FeedStore } from "./feed-store";
 
@@ -11,7 +19,10 @@ export function useFeedStore(): FeedStore {
   return store;
 }
 
+/** The feed with muted authors removed. */
 export function useFeed(): FeedSnapshot {
   const store = useFeedStore();
-  return useSyncExternalStore(store.subscribe, store.getSnapshot);
+  const feed = useSyncExternalStore(store.subscribe, store.getSnapshot);
+  const { muted } = useCuration();
+  return useMemo(() => moderateFeed(feed, muted), [feed, muted]);
 }
