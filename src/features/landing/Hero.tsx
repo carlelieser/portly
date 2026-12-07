@@ -1,16 +1,17 @@
 import { ArrowRight, Sparkles } from "lucide-react";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 
 import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern";
 import { AnimatedShinyText } from "@/components/ui/animated-shiny-text";
+import { Button } from "@/components/ui/button";
 import { DiaTextReveal } from "@/components/ui/dia-text-reveal";
 import { RainbowButton } from "@/components/ui/rainbow-button";
-import { ShimmerButton } from "@/components/ui/shimmer-button";
+
+const HERO_ACTION_CLASSES = "h-12 w-full rounded-full px-8 text-base";
 
 const HERO_PLATFORMS = ["Switch", "Linux", "Android", "the web", "macOS"];
 
 export function Hero() {
-  const navigate = useNavigate();
   return (
     <section className="relative -mx-4 flex min-h-[70vh] flex-col items-center justify-center gap-6 overflow-hidden px-4 text-center md:min-h-[80vh]">
       <AnimatedGridPattern
@@ -36,22 +37,21 @@ export function Hero() {
       <p className="relative max-w-xl text-lg text-muted-foreground">
         No servers to seize. No company in the middle.
       </p>
-      <div className="relative flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
-        <RainbowButton
-          size="lg"
-          className="h-12 w-full rounded-full text-base sm:w-auto"
-          asChild
-        >
+      {/* Equal columns keep both calls to action the same size. */}
+      <div className="relative grid w-full gap-3 sm:w-auto sm:grid-cols-2">
+        <RainbowButton size="lg" className={HERO_ACTION_CLASSES} asChild>
           <Link to="/reports">
             Browse ports <ArrowRight aria-hidden="true" />
           </Link>
         </RainbowButton>
-        <ShimmerButton
-          className="w-full sm:w-auto"
-          onClick={() => void navigate("/submit")}
+        <Button
+          variant="secondary"
+          size="lg"
+          className={HERO_ACTION_CLASSES}
+          asChild
         >
-          Submit a report
-        </ShimmerButton>
+          <Link to="/submit">Submit a report</Link>
+        </Button>
       </div>
     </section>
   );
