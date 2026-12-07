@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/field";
 import { LIMITS, linkProblem } from "@/features/reports/schema";
 
-import { TextAreaField, TextField } from "./form-fields";
+import { MarkdownField, TextField } from "./form-fields";
 import { GameCombobox } from "./GameCombobox";
 import { PlatformPicker } from "./PlatformPicker";
 import { ProjectTypePicker } from "./ProjectTypePicker";
@@ -114,12 +114,12 @@ function DetailsSection() {
     <FieldSet>
       <FieldLegend>Details</FieldLegend>
       <FieldGroup>
-        <TextAreaField
+        <MarkdownField
           name="issues"
           label="Known issues"
           maxLength={LIMITS.issues}
         />
-        <TextAreaField name="notes" label="Notes" maxLength={LIMITS.notes} />
+        <MarkdownField name="notes" label="Notes" maxLength={LIMITS.notes} />
         <OriginalFilesConfirmation />
       </FieldGroup>
     </FieldSet>

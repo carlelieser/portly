@@ -1,0 +1,100 @@
+import {
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type Ref,
+  type RefObject,
+} from "react";
+
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+import { Markdown } from "./Markdown";
+import {
+  applyCommand,
+  SHORTCUTS,
+  type MarkdownCommand,
+} from "./markdown-commands";
+import { MarkdownToolbar } from "./MarkdownToolbar";
+
+function useCommands(
+  textarea: RefObject<HTMLTextAreaElement | null>,
+  onChange: (value: string) => void,
+) {
+  const run = (command: MarkdownCommand) => {
+    const element = textarea.current;
+    if (!element) return;
+    const { selectionStart: start, selectionEnd: end, value } = element;
+    const next = applyCommand({ value, start, end }, command);
+    onChange(next.value);
+    requestAnimationFrame(() => {
+      element.focus();
+      element.setSelectionRange(next.start, next.end);
+    });
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    const isModified = event.metaKey || event.ctrlKey;
+    const command = isModified ? SHORTCUTS[event.key.toLowerCase()] : undefined;
+    if (!command) return;
+    event.preventDefault();
+    run(command);
+  };
+  return { run, onKeyDown };
+}
+
+export interface MarkdownEditorProps {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  onBlur: () => void;
+  inputRef: Ref<HTMLTextAreaElement>;
+  isInvalid: boolean;
+}
+
+/** A plain text area with formatting shortcuts and a rendered preview. */
+export function MarkdownEditor(props: MarkdownEditorProps) {
+  const { id, value, onChange, onBlur, inputRef, isInvalid } = props;
+  const textarea = useRef<HTMLTextAreaElement | null>(null);
+  const { run, onKeyDown } = useCommands(textarea, onChange);
+  const [mode, setMode] = useState("write");
+  const setRefs = (element: HTMLTextAreaElement | null) => {
+    textarea.current = element;
+    if (typeof inputRef === "function") inputRef(element);
+  };
+  return (
+    <Tabs
+      value={mode}
+      onValueChange={setMode}
+      className="gap-0 overflow-hidden rounded-md border bg-transparent shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50 data-[invalid=true]:border-destructive dark:bg-input/30"
+      data-invalid={isInvalid}
+    >
+      <div className="flex items-center justify-between gap-2 border-b px-1.5 py-1">
+        <TabsList variant="line" className="h-7!">
+          <TabsTrigger value="write">Write</TabsTrigger>
+          <TabsTrigger value="preview">Preview</TabsTrigger>
+        </TabsList>
+        {mode === "write" ? <MarkdownToolbar onCommand={run} /> : null}
+      </div>
+      <TabsContent value="write">
+        <textarea
+          ref={setRefs}
+          id={id}
+          value={value}
+          rows={5}
+          aria-invalid={isInvalid || undefined}
+          onChange={(event) => onChange(event.target.value)}
+          onBlur={onBlur}
+          onKeyDown={onKeyDown}
+          className="block min-h-28 w-full resize-y bg-transparent px-3 py-2 text-sm outline-none placeholder:text-muted-foreground"
+          placeholder="Markdown supported: **bold**, _italic_, `code`, lists, and links"
+        />
+      </TabsContent>
+      <TabsContent value="preview" className="min-h-28 px-3 py-2">
+        {value.trim() ? (
+          <Markdown>{value}</Markdown>
+        ) : (
+          <p className="text-sm text-muted-foreground">Nothing to preview.</p>
+        )}
+      </TabsContent>
+    </Tabs>
+  );
+}

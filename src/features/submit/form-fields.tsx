@@ -8,7 +8,7 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { MarkdownEditor } from "@/features/markdown/MarkdownEditor";
 
 import type { ReportDraft } from "./report-draft";
 
@@ -53,19 +53,13 @@ export function TextField({
   );
 }
 
-interface TextAreaFieldProps {
+interface MarkdownFieldProps {
   name: TextName;
   label: string;
   maxLength: number;
-  placeholder?: string;
 }
 
-export function TextAreaField({
-  name,
-  label,
-  maxLength,
-  placeholder,
-}: TextAreaFieldProps) {
+export function MarkdownField({ name, label, maxLength }: MarkdownFieldProps) {
   const { control } = useFormContext<ReportDraft>();
   return (
     <Controller
@@ -79,12 +73,13 @@ export function TextAreaField({
               {field.value.length}/{maxLength}
             </span>
           </div>
-          <Textarea
-            {...field}
+          <MarkdownEditor
             id={name}
-            rows={4}
-            placeholder={placeholder}
-            aria-invalid={fieldState.invalid}
+            value={field.value}
+            onChange={field.onChange}
+            onBlur={field.onBlur}
+            inputRef={field.ref}
+            isInvalid={fieldState.invalid}
           />
           <FieldError errors={[fieldState.error]} />
         </Field>
