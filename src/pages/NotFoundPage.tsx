@@ -3,8 +3,10 @@ import { Link } from "react-router";
 
 import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
+import { usePageMeta } from "@/features/seo/use-page-meta";
 
 export function NotFoundPage() {
+  usePageMeta({ title: "Page not found" });
   return (
     <EmptyState
       Icon={FileQuestion}

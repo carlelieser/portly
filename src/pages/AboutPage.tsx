@@ -8,6 +8,7 @@ import {
 } from "@/features/about/AboutSections";
 import { Faq } from "@/features/about/Faq";
 import { MirrorSection } from "@/features/about/MirrorSection";
+import { usePageMeta } from "@/features/seo/use-page-meta";
 
 function useScrollToAnchor() {
   const { hash } = useLocation();
@@ -18,6 +19,11 @@ function useScrollToAnchor() {
 }
 
 export function AboutPage() {
+  usePageMeta({
+    title: "About",
+    description:
+      "How Portly works: signed reports on Nostr relays, a static app on IPFS and Arweave, and moderation you control.",
+  });
   useScrollToAnchor();
   return (
     <article className="mx-auto max-w-3xl space-y-14 py-8">
