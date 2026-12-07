@@ -39,7 +39,7 @@ test("adds reports published while the page is open", async ({ page }) => {
   ).toContainText(game);
 });
 
-test("filters by status from the toggle and keeps it in the URL", async ({
+test("filters by status from the filter menu and keeps it in the URL", async ({
   page,
 }) => {
   const game = uniqueGame("Jak II");
@@ -47,7 +47,9 @@ test("filters by status from the toggle and keeps it in the URL", async ({
   await page.goto(`/#/reports?q=${encodeURIComponent(game)}`);
   await expect(page.getByTestId("report-card")).toHaveCount(1);
 
-  await page.getByRole("radio", { name: "Abandoned" }).click();
+  await page.getByRole("button", { name: "Filters" }).click();
+  await page.getByRole("menuitem", { name: /^Status/ }).click();
+  await page.getByRole("menuitemradio", { name: "Abandoned" }).click();
 
   await expect(page).toHaveURL(/status=abandoned/);
   await expect(
