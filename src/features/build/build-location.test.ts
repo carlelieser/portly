@@ -33,6 +33,24 @@ describe("detectBuildLocation", () => {
     });
   });
 
+  it("reads the transaction ID behind an ar.io sandbox subdomain", () => {
+    const tx = "k8uekYaihj-vVklNlHGkL4Obpq-B-iQNDrjuelM16d4";
+    const sandbox = "spfz5emgukdd7l2wjfgzi4nef6bzxjvpqh5cidioxdxhuuzv5hpa";
+
+    expect(
+      detectBuildLocation(
+        `https://${sandbox}.turbo-gateway.com/${tx}/?#/about`,
+      ),
+    ).toEqual({ kind: "arweave", txId: tx });
+  });
+
+  it("treats a path that only looks like a transaction ID as a domain", () => {
+    expect(detectBuildLocation(`https://portly.example/${TX_ID}/`)).toEqual({
+      kind: "domain",
+      name: "portly.example",
+    });
+  });
+
   it("reads the ENS name from an eth.limo gateway", () => {
     expect(detectBuildLocation("https://portlyapp.eth.limo/")).toEqual({
       kind: "ens",

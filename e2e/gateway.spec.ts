@@ -57,3 +57,32 @@ test("shows the CID a DNSLink domain serves", async ({ page }) => {
   await expect(footer).toContainText("Served from portly.example");
   await expect(footer).toContainText(GATEWAY_CID.slice(0, 8));
 });
+
+test("shows the Arweave transaction on an ar.io sandbox subdomain", async ({
+  page,
+}) => {
+  const tx = "k8uekYaihj-vVklNlHGkL4Obpq-B-iQNDrjuelM16d4";
+  const origin =
+    "https://spfz5emgukdd7l2wjfgzi4nef6bzxjvpqh5cidioxdxhuuzv5hpa.turbo-gateway.com";
+  // Stand in for an ar.io gateway serving the upload's manifest.
+  await page.route(`${origin}/**`, async (route) => {
+    const { pathname } = new URL(route.request().url());
+    const file = pathname.slice(`/${tx}/`.length) || "index.html";
+    await route.fulfill({
+      body: await readFile(path.join("dist", file)),
+      contentType: file.endsWith(".js")
+        ? "text/javascript"
+        : file.endsWith(".css")
+          ? "text/css"
+          : "text/html",
+    });
+  });
+
+  await page.goto(`${origin}/${tx}/?#/about`);
+
+  await expect(page.locator("#mirror")).toContainText("Arweave TX");
+  await expect(page.locator("#mirror")).not.toContainText(
+    "isn't served from IPFS",
+  );
+  await expect(page.getByRole("contentinfo")).toContainText(tx.slice(0, 8));
+});

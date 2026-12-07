@@ -1,3 +1,5 @@
+import { arweaveSandbox } from "./arweave-sandbox.ts";
+
 export type BuildLocation =
   | { kind: "ipfs"; cid: string }
   | { kind: "arweave"; txId: string }
@@ -14,7 +16,12 @@ export interface Mirror {
 
 const CID_PATTERN = /^(bafy[a-z2-7]{50,}|Qm[1-9A-HJ-NP-Za-km-z]{44})$/;
 const ARWEAVE_TX_PATTERN = /^[A-Za-z0-9_-]{43}$/;
-const ARWEAVE_HOSTS = new Set(["arweave.net", "ar-io.net", "arweave.dev"]);
+const ARWEAVE_HOSTS = new Set([
+  "arweave.net",
+  "ar-io.net",
+  "arweave.dev",
+  "turbo-gateway.com",
+]);
 const ENS_GATEWAY_SUFFIXES = [".limo", ".link"];
 const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
@@ -31,9 +38,15 @@ function fromPath(url: URL): BuildLocation | null {
   if (first === "ipfs" && CID_PATTERN.test(second ?? "")) {
     return { kind: "ipfs", cid: second! };
   }
+  if (!ARWEAVE_TX_PATTERN.test(first ?? "")) return null;
   const isArweaveTx =
-    ARWEAVE_HOSTS.has(url.hostname) && ARWEAVE_TX_PATTERN.test(first ?? "");
+    ARWEAVE_HOSTS.has(url.hostname) || isSandboxFor(url.hostname, first!);
   return isArweaveTx ? { kind: "arweave", txId: first! } : null;
+}
+
+/** ar.io gateways serve each upload from a subdomain derived from its ID. */
+function isSandboxFor(hostname: string, txId: string): boolean {
+  return hostname.split(".")[0] === arweaveSandbox(txId);
 }
 
 function fromEnsGateway(hostname: string): BuildLocation | null {
@@ -94,6 +107,10 @@ export function mirrorsFor(location: BuildLocation): Mirror[] {
     return [
       { label: "arweave.net", url: `https://arweave.net/${location.txId}` },
       { label: "ar-io.net", url: `https://ar-io.net/${location.txId}` },
+      {
+        label: "turbo-gateway.com",
+        url: `https://turbo-gateway.com/${location.txId}`,
+      },
       ENS_MIRROR,
     ];
   }
