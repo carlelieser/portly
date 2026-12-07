@@ -1,4 +1,4 @@
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
 
 import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern";
@@ -20,8 +20,7 @@ export function Hero() {
         className="[mask-image:radial-gradient(500px_circle_at_center,white,transparent)]"
       />
       <div className="relative rounded-full border bg-background/60 px-4 py-1 text-sm backdrop-blur">
-        <AnimatedShinyText className="inline-flex items-center gap-1.5">
-          <Sparkles className="size-3.5" aria-hidden="true" />
+        <AnimatedShinyText>
           Decentralized · Free · Open source
         </AnimatedShinyText>
       </div>
