@@ -16,7 +16,7 @@ interface FilterBarProps {
 
 export function FilterBar({ filters, onChange }: FilterBarProps) {
   return (
-    <div className="flex gap-2">
+    <div className="mx-auto flex w-full max-w-xl gap-2">
       <InputGroup className="flex-1">
         <InputGroupAddon>
           <Search />

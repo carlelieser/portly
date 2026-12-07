@@ -1,5 +1,3 @@
-import { toast } from "sonner";
-
 import { Badge } from "@/components/ui/badge";
 import {
   Field,
@@ -9,15 +7,9 @@ import {
 } from "@/components/ui/field";
 import { Separator } from "@/components/ui/separator";
 import { Switch } from "@/components/ui/switch";
-import {
-  removeSubscription,
-  saveSubscription,
-} from "@/features/curation/curation";
 import { useCurationActions } from "@/features/curation/use-curation-actions";
-import {
-  usePreferences,
-  usePreferencesStore,
-} from "@/features/preferences/preferences-context";
+import { useSubscriptionActions } from "@/features/curation/use-subscription-actions";
+import { usePreferences } from "@/features/preferences/preferences-context";
 import { LINK_HOSTS } from "@/features/reports/schema";
 
 import { AuthorList } from "./AuthorList";
@@ -27,25 +19,12 @@ import { SubscribedLists } from "./SubscribedLists";
 
 function Subscriptions() {
   const { subscriptions } = usePreferences();
-  const preferences = usePreferencesStore();
+  const { subscribe, unsubscribe } = useSubscriptionActions();
   return (
     <section className="space-y-2">
       <h3 className="text-sm font-medium">Subscribed lists</h3>
-      <SubscribedLists
-        subscriptions={subscriptions}
-        onRemove={(pubkey) => {
-          preferences.update((current) => removeSubscription(current, pubkey));
-          toast("Unsubscribed");
-        }}
-      />
-      <SubscribeDialog
-        onSubscribe={(subscription) => {
-          preferences.update((current) =>
-            saveSubscription(current, { subscription, isNew: true }),
-          );
-          toast.success("Subscribed to list");
-        }}
-      />
+      <SubscribedLists subscriptions={subscriptions} onRemove={unsubscribe} />
+      <SubscribeDialog onSubscribe={subscribe} />
     </section>
   );
 }
