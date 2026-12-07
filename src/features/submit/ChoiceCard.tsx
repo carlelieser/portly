@@ -1,4 +1,4 @@
-import { Check } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import { RadioGroup as RadioGroupPrimitive } from "radix-ui";
 import { useId, type ReactNode } from "react";
 
@@ -88,7 +88,7 @@ export function ChoiceCard({
         ) : null}
       </span>
       <RadioGroupPrimitive.Indicator className="absolute top-2.5 right-2.5">
-        <Check className="size-3.5" aria-hidden="true" />
+        <CircleCheck className="size-4" aria-hidden="true" />
       </RadioGroupPrimitive.Indicator>
     </RadioGroupPrimitive.Item>
   );
