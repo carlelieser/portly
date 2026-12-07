@@ -54,7 +54,7 @@ describe("MarkdownEditor", () => {
     await user.click(screen.getByRole("radio", { name: "Preview" }));
 
     expect(screen.getByText("Crash").tagName).toBe("STRONG");
-    expect(screen.queryByRole("toolbar")).toBeNull();
+    expect(screen.queryByRole("group", { name: "Formatting" })).toBeNull();
   });
 
   it("keeps a mode selected when the active toggle is clicked again", async () => {
@@ -65,5 +65,20 @@ describe("MarkdownEditor", () => {
 
     expect(screen.getByRole("radio", { name: "Write" })).toBeChecked();
     expect(screen.getByRole("textbox")).toHaveValue("notes");
+  });
+
+  it("presses the toggles for the formatting around the caret", async () => {
+    const user = userEvent.setup();
+    render(<Harness />);
+    const input = screen.getByLabelText("Notes");
+    const bold = screen.getByRole("button", { name: "Bold" });
+
+    await user.click(input);
+    await user.click(bold);
+    await user.keyboard("loud");
+    expect(bold).toHaveAttribute("aria-pressed", "true");
+
+    await user.keyboard("{End}");
+    expect(bold).toHaveAttribute("aria-pressed", "false");
   });
 });

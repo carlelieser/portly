@@ -1,6 +1,6 @@
 import { Bold, Code, Italic, Link, List, type LucideIcon } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   Tooltip,
   TooltipContent,
@@ -24,25 +24,30 @@ const ACTIONS: ToolbarAction[] = [
   { command: "list", label: "Bulleted list", Icon: List },
 ];
 
-export function MarkdownToolbar({
-  onCommand,
-}: {
+interface MarkdownToolbarProps {
+  active: MarkdownCommand[];
   onCommand: (command: MarkdownCommand) => void;
-}) {
+}
+
+/**
+ * Formatting toggles. Pressed state mirrors the text around the caret, so the
+ * group is driven by `active` and clicks run commands rather than set values.
+ */
+export function MarkdownToolbar({ active, onCommand }: MarkdownToolbarProps) {
   return (
-    <div
-      className="flex items-center gap-0.5"
-      role="toolbar"
+    <ToggleGroup
+      type="multiple"
+      size="sm"
+      spacing={0}
+      variant="outline"
       aria-label="Formatting"
+      value={active}
     >
       {ACTIONS.map(({ command, label, Icon, shortcut }) => (
         <Tooltip key={command}>
           <TooltipTrigger asChild>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon"
-              className="size-7 text-muted-foreground"
+            <ToggleGroupItem
+              value={command}
               aria-label={label}
               aria-keyshortcuts={
                 shortcut ? `Control+${shortcut} Meta+${shortcut}` : undefined
@@ -52,7 +57,7 @@ export function MarkdownToolbar({
               onClick={() => onCommand(command)}
             >
               <Icon />
-            </Button>
+            </ToggleGroupItem>
           </TooltipTrigger>
           <TooltipContent>
             {label}
@@ -62,6 +67,6 @@ export function MarkdownToolbar({
           </TooltipContent>
         </Tooltip>
       ))}
-    </div>
+    </ToggleGroup>
   );
 }
