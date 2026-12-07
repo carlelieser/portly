@@ -2,11 +2,11 @@ import { FileSearch, Inbox } from "lucide-react";
 import { Link } from "react-router";
 
 import { EmptyState } from "@/components/EmptyState";
-import { ErrorState } from "@/components/ErrorState";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
 import type { FeedSnapshot } from "./feed-store";
+import { NoRelays } from "./NoRelays";
 import type { PortSummary } from "./report-index";
 import { ReportGrid, ReportGridSkeleton } from "./ReportGrid";
 
@@ -16,22 +16,6 @@ interface FeedResultsProps {
   visiblePorts: PortSummary[];
   filterKey: string;
   onClearFilters: () => void;
-}
-
-function NoRelays() {
-  return (
-    <ErrorState
-      title="Couldn't reach any relay"
-      description="Check your connection or try other relays in Settings."
-    >
-      <Button variant="outline" onClick={() => window.location.reload()}>
-        Retry
-      </Button>
-      <Button variant="outline" asChild>
-        <Link to="/settings">Relay settings</Link>
-      </Button>
-    </ErrorState>
-  );
 }
 
 export function FeedResults({

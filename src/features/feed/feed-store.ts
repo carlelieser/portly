@@ -12,7 +12,7 @@ import {
 import { APP_TAG, REPORT_KIND } from "@/features/reports/schema";
 
 import type { ReportCache } from "./report-cache";
-import { ReportIndex } from "./report-index";
+import { ReportIndex, type IndexChange } from "./report-index";
 
 export interface RelayConnection {
   url: string;
@@ -22,6 +22,7 @@ export interface RelayConnection {
 export interface FeedSnapshot {
   isLoading: boolean;
   reports: Report[];
+  history: Report[];
   liveReports: Report[];
   relays: RelayConnection[];
   cacheIssue: string | null;
@@ -74,6 +75,7 @@ export class FeedStore {
     this.snapshot = {
       isLoading: true,
       reports: [],
+      history: [],
       liveReports: [],
       relays: options.relays.map((url) => ({ url, isConnected: false })),
       cacheIssue: null,
@@ -139,10 +141,11 @@ export class FeedStore {
   }
 
   private ingest(event: NostrEvent): void {
-    const report = this.addEvent(event);
-    if (!report) return;
+    const { report, change } = this.addEvent(event);
+    if (!report || change === "duplicate") return;
     void this.persist(event);
-    if (!this.snapshot.isLoading) {
+    const isLive = change === "current" && !this.snapshot.isLoading;
+    if (isLive) {
       this.update({
         liveReports: [report, ...this.snapshot.liveReports].slice(
           0,
@@ -153,10 +156,13 @@ export class FeedStore {
     this.scheduleEmit();
   }
 
-  private addEvent(event: NostrEvent): Report | null {
+  private addEvent(event: NostrEvent): {
+    report: Report | null;
+    change: IndexChange | null;
+  } {
     const result = parseReportEvent(event, this.options.minPowBits);
-    if (!result.ok) return null;
-    return this.index.add(result.report) ? result.report : null;
+    if (!result.ok) return { report: null, change: null };
+    return { report: result.report, change: this.index.add(result.report) };
   }
 
   private async persist(event: NostrEvent): Promise<void> {
@@ -169,7 +175,7 @@ export class FeedStore {
 
   private finishLoading(): void {
     this.refreshRelays();
-    this.update({ isLoading: false, reports: this.index.reports() });
+    this.update({ isLoading: false, ...this.indexed() });
   }
 
   private refreshRelays(): void {
@@ -187,8 +193,12 @@ export class FeedStore {
   private scheduleEmit(): void {
     this.emitTimer ??= setTimeout(() => {
       this.emitTimer = null;
-      this.update({ reports: this.index.reports() });
+      this.update(this.indexed());
     }, EMIT_DELAY_MS);
+  }
+
+  private indexed(): Pick<FeedSnapshot, "reports" | "history"> {
+    return { reports: this.index.reports(), history: this.index.history() };
   }
 
   private update(changes: Partial<FeedSnapshot>): void {

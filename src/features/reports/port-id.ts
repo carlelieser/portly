@@ -1,4 +1,4 @@
-import { APP_TAG, type Platform } from "./schema";
+import { APP_TAG, PLATFORMS, type Platform } from "./schema";
 import { slugify } from "./slug";
 
 const PORT_ID_VERSION = "v1";
@@ -24,4 +24,17 @@ export function portIdFor(identity: PortIdentity): string {
     platformSlug(identity),
     slugify(identity.project),
   ].join(":");
+}
+
+/** Best-effort identity from an ID; names come back as slugs. */
+export function portIdentityFromId(portId: string): PortIdentity | null {
+  const [app, version, game, platformSlug, project] = portId.split(":");
+  const isPortly = app === APP_TAG && version === PORT_ID_VERSION;
+  if (!isPortly || !game || !platformSlug || !project) return null;
+  if (platformSlug.startsWith("other-")) {
+    const platformName = platformSlug.slice("other-".length);
+    return { game, platform: "other", platformName, project };
+  }
+  const platform = PLATFORMS.find((option) => option === platformSlug);
+  return platform ? { game, platform, project } : null;
 }

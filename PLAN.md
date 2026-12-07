@@ -115,7 +115,7 @@ For each `d` tag (one port):
 
 - **Current status:** the newest report from an author the user trusts (§6); if none, the newest valid report overall. With no trusted authors (the default), this is simply the newest valid report.
 - **Agreement:** the share of distinct authors whose latest report matches the current status, shown as a confidence hint.
-- **History:** all known reports in time order, shown as a timeline.
+- **History:** all known reports in time order, shown as a timeline. Relays keep only each author's latest report, so history is what this client has seen, including its cache.
 
 ## 5. Identity and keys
 
