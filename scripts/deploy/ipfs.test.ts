@@ -48,6 +48,20 @@ describe("importToKubo", () => {
   });
 });
 
+describe("importToKubo on a remote node", () => {
+  it("names the node in errors", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(new Response("paid only", { status: 403 })),
+    );
+    const remote = { ...NODE, name: "filebase" };
+
+    await expect(importToKubo(remote, CAR, CID)).rejects.toThrow(
+      "filebase 403: paid only",
+    );
+  });
+});
+
 describe("pinRemotely", () => {
   it("requests a pin with origins", async () => {
     const fetch = vi.fn().mockResolvedValue(

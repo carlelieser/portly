@@ -11,6 +11,7 @@ describe("readDeployConfig", () => {
       siteDir: "dist",
       ensName: "portly.eth",
       kubo: undefined,
+      remoteNodes: [],
       pinningServices: [],
       origins: [],
       arweaveJwkPath: undefined,
@@ -50,6 +51,28 @@ describe("readDeployConfig", () => {
     expect(() =>
       readDeployConfig({ PINNING_SERVICES: '[{"name":"x"}]' }),
     ).toThrow("PINNING_SERVICES must be a JSON array");
+  });
+
+  it("reads remote nodes with a bearer token", () => {
+    const config = readDeployConfig({
+      KUBO_REMOTES: JSON.stringify([
+        { name: "filebase", url: "https://rpc.filebase.io", token: "secret" },
+      ]),
+    });
+
+    expect(config.remoteNodes).toEqual([
+      {
+        name: "filebase",
+        apiUrl: "https://rpc.filebase.io",
+        authorization: "Bearer secret",
+      },
+    ]);
+  });
+
+  it("rejects malformed remote nodes", () => {
+    expect(() =>
+      readDeployConfig({ KUBO_REMOTES: '[{"name":"x","url":"y"}]' }),
+    ).toThrow("KUBO_REMOTES must be a JSON array of { name, url, token }");
   });
 
   it("rejects half a Cloudflare setup", () => {
