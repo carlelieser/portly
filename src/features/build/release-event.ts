@@ -10,8 +10,12 @@ import type { EventTemplate, NostrEvent } from "nostr-tools/pure";
 // NIP-78 app data: addressable, so one event per CID.
 export const RELEASE_KIND = 30078;
 
-/** The release key's public half. null until a release key exists. */
-export const RELEASE_PUBKEY: string | null = null;
+/**
+ * The release key's public half (npub1k48lfy0wrvk0sjjg0xlaygm7ay7y2sel3vt82hqg4gaz9e4mntqsknat8f).
+ * Only announcements it signed are trusted.
+ */
+export const RELEASE_PUBKEY: string | null =
+  "b54ff491ee1b2cf84a4879bfd2237ee93c45433f8b16755c08aa3a22e6bb9ac1";
 
 const ARWEAVE_TX_PATTERN = /^[A-Za-z0-9_-]{43}$/;
 
