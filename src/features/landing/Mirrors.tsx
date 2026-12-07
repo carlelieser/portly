@@ -25,16 +25,10 @@ function useMirrorScript(): ScriptLine[] {
 
 function TerminalLine({ line }: { line: ScriptLine }) {
   if (line.kind === "command") {
-    return (
-      <TypingAnimation duration={25} className="break-all">
-        {line.text}
-      </TypingAnimation>
-    );
+    return <TypingAnimation duration={25}>{line.text}</TypingAnimation>;
   }
   return (
-    <AnimatedSpan className="break-all text-muted-foreground">
-      {line.text}
-    </AnimatedSpan>
+    <AnimatedSpan className="text-muted-foreground">{line.text}</AnimatedSpan>
   );
 }
 
@@ -42,7 +36,7 @@ export function Mirrors() {
   const script = useMirrorScript();
   return (
     <section
-      className="grid items-center gap-10 lg:grid-cols-2"
+      className="grid grid-cols-1 items-center gap-10 lg:grid-cols-2"
       aria-labelledby="mirrors"
     >
       <div className="space-y-5">
