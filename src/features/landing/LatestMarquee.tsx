@@ -20,7 +20,7 @@ function CardRow({
   return (
     <Marquee pauseOnHover reverse={reverse} className="[--duration:60s]">
       {ports.map((port) => (
-        <div key={port.portId} className="w-72">
+        <div key={port.portId} className="w-80">
           <ReportCard port={port} />
         </div>
       ))}
@@ -36,7 +36,7 @@ function MarqueeSkeleton() {
       role="status"
     >
       {Array.from({ length: SKELETON_COUNT }, (_, i) => (
-        <Skeleton key={i} className="h-40 w-72 shrink-0 rounded-xl" />
+        <Skeleton key={i} className="h-40 w-80 shrink-0 rounded-xl" />
       ))}
     </div>
   );
@@ -83,7 +83,7 @@ export function LatestMarquee(props: LatestMarqueeProps) {
         <h2 id="happening-now" className="text-3xl font-semibold">
           Happening now
         </h2>
-        <Button variant="link" asChild>
+        <Button variant="link" className="text-link" asChild>
           <Link to="/reports">
             View all <ArrowRight />
           </Link>

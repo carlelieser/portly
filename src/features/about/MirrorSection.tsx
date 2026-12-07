@@ -23,9 +23,11 @@ function BuildIdentifier({ location }: { location: BuildLocation }) {
 }
 
 const PIN_STEPS = [
-  "Install an IPFS node, such as IPFS Desktop or Kubo.",
-  "Pin the build: ipfs pin add <CID>",
-  "Serve it from your own gateway, or point a domain at it with DNSLink.",
+  { text: "Install an IPFS node, such as IPFS Desktop or Kubo." },
+  { text: "Pin the build:", command: "ipfs pin add <CID>" },
+  {
+    text: "Serve it from your own gateway, or point a domain at it with DNSLink.",
+  },
 ];
 
 export function MirrorSection() {
@@ -47,8 +49,15 @@ export function MirrorSection() {
         ))}
       </ul>
       <ol className="list-decimal space-y-1 pl-5">
-        {PIN_STEPS.map((step) => (
-          <li key={step}>{step}</li>
+        {PIN_STEPS.map(({ text, command }) => (
+          <li key={text}>
+            {text}{" "}
+            {command ? (
+              <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-sm text-foreground">
+                {command}
+              </code>
+            ) : null}
+          </li>
         ))}
       </ol>
     </ProseSection>

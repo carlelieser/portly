@@ -26,10 +26,7 @@ export function Hero() {
       </div>
       <h1 className="relative max-w-3xl text-4xl font-semibold tracking-tight text-balance md:text-6xl">
         Community port progress, tracked for{" "}
-        <WordRotate
-          words={HERO_PLATFORMS}
-          className="inline-block text-primary"
-        />
+        <WordRotate words={HERO_PLATFORMS} className="inline-block text-link" />
       </h1>
       <p className="relative max-w-xl text-lg text-muted-foreground">
         No servers to seize. No company in the middle.

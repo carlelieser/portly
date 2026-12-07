@@ -19,7 +19,7 @@ const SAMPLE_EVENT = `{
 
 function SampleEvent() {
   return (
-    <pre className="absolute top-4 right-4 left-4 overflow-hidden rounded-lg border bg-muted/50 [mask-image:linear-gradient(to_bottom,white_60%,transparent)] p-4 font-mono text-xs leading-relaxed text-muted-foreground">
+    <pre className="absolute top-4 right-4 left-4 h-36 overflow-hidden rounded-lg border bg-muted/50 [mask-image:linear-gradient(to_bottom,white_60%,transparent)] p-4 font-mono text-xs leading-relaxed text-muted-foreground">
       {SAMPLE_EVENT}
     </pre>
   );
@@ -41,6 +41,27 @@ function FilterMock() {
         >
           {row.label}
           <Switch checked={row.isOn} tabIndex={-1} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const SNAPSHOTS = ["Dec 7", "Dec 6", "Dec 5"];
+
+function ArchiveMock() {
+  return (
+    <ul
+      className="absolute top-6 right-6 left-6 space-y-2 [mask-image:linear-gradient(to_bottom,white_50%,transparent)] font-mono text-xs text-muted-foreground"
+      aria-hidden="true"
+    >
+      {SNAPSHOTS.map((day) => (
+        <li
+          key={day}
+          className="flex justify-between rounded-lg border bg-background px-3 py-2"
+        >
+          <span>{day} snapshot</span>
+          <span>ar://…</span>
         </li>
       ))}
     </ul>
@@ -81,7 +102,7 @@ export function HowItWorks() {
           description="A daily copy of every report is written to Arweave, where it stays."
           href="#/about"
           cta="Learn more"
-          background={<div />}
+          background={<ArchiveMock />}
         />
         <BentoCard
           name="You choose the filter"
