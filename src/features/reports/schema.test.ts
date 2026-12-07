@@ -1,0 +1,122 @@
+import { describe, expect, it } from "vitest";
+
+import { LIMITS, linkProblem, reportInputSchema } from "./schema";
+import { VALID_REPORT } from "./testing/report-fixtures";
+
+function issuesFor(input: unknown): Record<string, string> {
+  const result = reportInputSchema.safeParse(input);
+  if (result.success) return {};
+  return Object.fromEntries(
+    result.error.issues.map((issue) => [issue.path.join("."), issue.message]),
+  );
+}
+
+describe("reportInputSchema", () => {
+  it("accepts a complete valid report", () => {
+    expect(reportInputSchema.safeParse(VALID_REPORT).success).toBe(true);
+  });
+
+  it("trims text fields", () => {
+    const parsed = reportInputSchema.parse({
+      ...VALID_REPORT,
+      game: "  Sonic Mania  ",
+    });
+
+    expect(parsed.game).toBe("Sonic Mania");
+  });
+
+  it.each(["game", "project", "title", "link"] as const)(
+    "requires %s",
+    (field) => {
+      expect(issuesFor({ ...VALID_REPORT, [field]: " " })).toHaveProperty(
+        field,
+      );
+    },
+  );
+
+  it("rejects names with no letters or numbers", () => {
+    expect(issuesFor({ ...VALID_REPORT, game: "!!!" })).toEqual({
+      game: "Must contain letters or numbers",
+    });
+  });
+
+  it.each([
+    ["game", LIMITS.game],
+    ["title", LIMITS.title],
+    ["issues", LIMITS.issues],
+  ] as const)("limits %s to %i characters", (field, max) => {
+    expect(issuesFor({ ...VALID_REPORT, [field]: "a".repeat(max) })).toEqual(
+      {},
+    );
+    expect(
+      issuesFor({ ...VALID_REPORT, [field]: "a".repeat(max + 1) }),
+    ).toHaveProperty(field);
+  });
+
+  it("rejects unknown statuses, platforms, and project types", () => {
+    const issues = issuesFor({
+      ...VALID_REPORT,
+      status: "done",
+      platform: "n64",
+      projectType: "rom",
+    });
+
+    expect(Object.keys(issues).sort()).toEqual([
+      "platform",
+      "projectType",
+      "status",
+    ]);
+  });
+
+  it("requires the original-files confirmation", () => {
+    expect(
+      issuesFor({ ...VALID_REPORT, requiresOriginalFiles: false }),
+    ).toHaveProperty("requiresOriginalFiles");
+  });
+
+  it("requires a platform name only for other platforms", () => {
+    expect(issuesFor({ ...VALID_REPORT, platform: "other" })).toEqual({
+      platformName: "Name the platform",
+    });
+    expect(
+      issuesFor({ ...VALID_REPORT, platform: "other", platformName: "Saturn" }),
+    ).toEqual({});
+    expect(
+      issuesFor({ ...VALID_REPORT, platformName: "Saturn" }),
+    ).toHaveProperty("platformName");
+  });
+});
+
+describe("linkProblem", () => {
+  it.each([
+    "https://github.com/owner/repo",
+    "https://gitlab.com/group/project",
+    "https://codeberg.org/owner/repo",
+    "https://git.sr.ht/~owner/repo",
+  ])("allows %s", (link) => {
+    expect(linkProblem(link)).toBeNull();
+  });
+
+  it.each([
+    ["not a url", "Enter a full URL starting with https://"],
+    ["http://github.com/owner/repo", "Links must use https://"],
+    [
+      "https://user:pass@github.com/owner/repo",
+      "Links can't contain a username or password",
+    ],
+    [
+      "https://example.com/rom.zip",
+      expect.stringContaining("Links must point to"),
+    ],
+    [
+      "https://github.com.evil.example/repo",
+      expect.stringContaining("Links must point to"),
+    ],
+    [
+      "https://raw.githubusercontent.com/owner/repo/main/game.iso",
+      expect.stringContaining("Links must point to"),
+    ],
+  ])("rejects %s", (link, message) => {
+    expect(linkProblem(link)).toEqual(message);
+  });
+});
