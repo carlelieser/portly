@@ -1,3 +1,4 @@
+import { Key } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 
@@ -53,7 +54,10 @@ export function SigningAs() {
   return (
     <Card size="sm">
       <CardHeader>
-        <CardTitle>{title}</CardTitle>
+        <CardTitle className="flex items-center gap-2">
+          <Key className="size-4 shrink-0" aria-hidden="true" />
+          {title}
+        </CardTitle>
         {description ? <CardDescription>{description}</CardDescription> : null}
         <CardAction>
           <Button asChild variant="outline" size="sm">
