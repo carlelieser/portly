@@ -2,14 +2,13 @@ import { Key } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 
-import { Button } from "@/components/ui/button";
 import {
-  Card,
-  CardAction,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { useIdentity } from "@/features/identity/identity-context";
 import { AuthorChip } from "@/features/reports/AuthorChip";
 
@@ -26,7 +25,7 @@ function useSigningCopy(): SigningCopy {
   if (state.status === "error") {
     return {
       title: "Couldn't load your identity",
-      description: <span className="text-destructive">{state.message}</span>,
+      description: state.message,
     };
   }
   const { identity } = state;
@@ -50,21 +49,23 @@ function useSigningCopy(): SigningCopy {
 
 /** Shows who will sign the report, with a way to change it. */
 export function SigningAs() {
+  const state = useIdentity();
   const { title, description } = useSigningCopy();
   return (
-    <Card size="sm">
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Key className="size-4 shrink-0" aria-hidden="true" />
-          {title}
-        </CardTitle>
-        {description ? <CardDescription>{description}</CardDescription> : null}
-        <CardAction>
-          <Button asChild variant="outline" size="sm">
-            <Link to="/settings?tab=identity">Manage identity</Link>
-          </Button>
-        </CardAction>
-      </CardHeader>
-    </Card>
+    <Alert
+      // Static context, not an announcement.
+      role="note"
+      variant={state.status === "error" ? "destructive" : "default"}
+      className="has-data-[slot=alert-action]:pr-36"
+    >
+      <Key aria-hidden="true" />
+      <AlertTitle>{title}</AlertTitle>
+      {description ? <AlertDescription>{description}</AlertDescription> : null}
+      <AlertAction>
+        <Button asChild variant="outline" size="sm">
+          <Link to="/settings?tab=identity">Manage identity</Link>
+        </Button>
+      </AlertAction>
+    </Alert>
   );
 }
