@@ -198,6 +198,28 @@ describe("curation settings", () => {
     ]);
   });
 
+  it("browses published lists and subscribes to one", async () => {
+    const { user, preferences, transport } = renderSettings(
+      "/settings?tab=curation",
+    );
+    const curator = generateSecretKey();
+
+    await user.click(screen.getByRole("button", { name: /Browse lists/ }));
+    transport.answerQuery([
+      finalizeEvent(buildListEvent("trusted", [ALICE]), curator),
+    ]);
+    const lists = await screen.findByRole("list", { name: "Published lists" });
+    expect(within(lists).getByText(/Trusts 1 · mutes 0/)).toBeInTheDocument();
+    await user.click(within(lists).getByRole("button", { name: "Subscribe" }));
+
+    expect(preferences.getSnapshot().subscriptions).toMatchObject([
+      { pubkey: getPublicKey(curator), trusted: [ALICE] },
+    ]);
+    expect(
+      within(lists).getByRole("button", { name: "Unsubscribe" }),
+    ).toBeInTheDocument();
+  });
+
   it("rejects anything but a public key", async () => {
     const { user } = renderSettings("/settings?tab=curation");
 

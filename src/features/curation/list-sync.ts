@@ -11,10 +11,13 @@ import { isPublished } from "@/features/publish/relay-publisher";
 
 import {
   buildListEvent,
+  directoryFilter,
   listFilter,
   listsFromEvents,
+  publishedLists,
   type CurationLists,
   type ListName,
+  type PublishedLists,
 } from "./list-events";
 
 export interface ListSyncDependencies {
@@ -57,4 +60,13 @@ export async function fetchSubscription(
   const lists = listsFromEvents(await store.query(listFilter(pubkey)), pubkey);
   if (!lists) return null;
   return { pubkey, ...lists, fetchedAt: Math.floor(Date.now() / 1000) };
+}
+
+const DIRECTORY_LIMIT = 200;
+
+/** Lists anyone has published to the configured relays, newest first. */
+export async function fetchDirectory(
+  store: FeedStore,
+): Promise<PublishedLists[]> {
+  return publishedLists(await store.query(directoryFilter(DIRECTORY_LIMIT)));
 }
