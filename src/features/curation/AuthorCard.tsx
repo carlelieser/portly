@@ -10,7 +10,6 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover";
-import { Separator } from "@/components/ui/separator";
 import { useIdentity } from "@/features/identity/identity-context";
 import { usePreferences } from "@/features/preferences/preferences-context";
 import { shortNpub } from "@/features/reports/npub";
@@ -155,7 +154,6 @@ export function AuthorCard({ pubkey }: { pubkey: string }) {
         ) : (
           <>
             <StandingButtons pubkey={pubkey} />
-            <Separator />
             <ListSection pubkey={pubkey} list={list} />
           </>
         )}
