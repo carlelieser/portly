@@ -88,7 +88,7 @@ the archive and by clients that cached earlier versions.
 - **Relay queries** use only single-letter tags (`#t`, `#d`), since relays index only those. Filtering by game, platform, or status happens in the client.
 - **`alt`** (NIP-31) describes the report for Nostr clients that don't know Portly.
 - **Port ID (`d` tag):** `portly:v1:<game>:<platform>:<project>`, each part slugged (lowercased, Latin accents removed, other scripts kept, punctuation collapsed to `-`). An `other` platform becomes `other-<name>`. Parsers recompute it from the fields and reject events whose `d` tag doesn't match.
-- **Parsing** (`parseReportEvent`) returns a typed failure (`wrong-kind`, `not-portly`, `unsupported-schema`, `bad-signature`, `bad-content`, `invalid-fields`, `port-id-mismatch`) rather than throwing. Proof-of-work and curation are checked later, in M4 and M7.
+- **Parsing** (`parseReportEvent`) returns a typed failure (`wrong-kind`, `not-portly`, `unsupported-schema`, `bad-signature`, `insufficient-pow`, `bad-content`, `invalid-fields`, `port-id-mismatch`) rather than throwing. Curation is checked later, in M7.
 
 ### Fields
 
@@ -121,7 +121,7 @@ For each `d` tag (one port):
 
 - On first submit, the app generates a keypair in the browser and stores it in IndexedDB.
 - The user can export a backup (the `nsec` secret key) and import it on another device.
-- NIP-07 browser signers (e.g. Alby, nos2x) are supported and preferred when present.
+- NIP-07 browser signers (e.g. Alby, nos2x) are supported and preferred when present. The signed event must keep the mined id, or the proof-of-work is lost and signing fails.
 - Display names come from an optional kind 0 profile; otherwise the shortened public key is shown.
 - The UI warns that losing the key means losing the ability to update one's own reports.
 
@@ -134,7 +134,9 @@ All filtering happens in the client. Nothing is deleted centrally.
 3. **Proof-of-work (NIP-13):** computed in a Web Worker.
    - **16 bits** (about 1–3 s on a laptop) for every report.
    - **20 bits** (about 15–40 s) while the author has fewer than 3 earlier reports known to the client, to make throwaway spam keys expensive.
-   - Reports below the required difficulty are dropped.
+   - Readers enforce the 16-bit floor on every report. The 20-bit rule is applied when writing, since a reader can't know how many reports an author had when they published.
+   - The difficulty is committed in the `nonce` tag, and only the committed target counts, so a lucky hash can't pass for more work than was asked for.
+   - Builds can lower both values (`VITE_POW_BITS`, `VITE_POW_NEW_AUTHOR_BITS`); E2E tests do.
 4. **Curation (NIP-51), user-owned:**
    - A **trusted** list: authors whose reports set the current status.
    - A **muted** list: authors whose reports are hidden.
