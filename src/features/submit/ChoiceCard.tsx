@@ -5,7 +5,7 @@ import { useId, type ReactNode } from "react";
 import { cn } from "@/lib/cn";
 
 export const CHOICE_CARD_CLASSES =
-  "relative flex rounded-lg border bg-card text-left text-sm transition-colors outline-none hover:bg-accent/60 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50";
+  "relative flex rounded-lg border bg-card text-left text-sm text-card-foreground transition-colors outline-none hover:bg-accent/60 focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:pointer-events-none disabled:opacity-50";
 
 const CHECKED_CLASSES =
   "data-[state=checked]:border-foreground/50 data-[state=checked]:bg-accent";

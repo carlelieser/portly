@@ -10,8 +10,7 @@ import {
   siAndroid,
   siApple,
   siLinux,
-  siPlaystationportable,
-  siPlaystationvita,
+  siPlaystation,
   siSega,
   type SimpleIcon,
 } from "simple-icons";
@@ -20,7 +19,8 @@ import { cn } from "@/lib/cn";
 
 import type { Platform } from "./schema";
 
-// macOS and iOS share Apple's mark; their own Simple Icons are wordmarks.
+// Product wordmarks (macOS, iOS, PS Vita, PSP) are unreadable at icon size,
+// so those platforms use their maker's mark.
 // Simple Icons doesn't carry Microsoft or Nintendo marks (removed at the
 // owners' request), so those platforms use neutral Lucide icons.
 const ICONS: Record<Platform, SimpleIcon | LucideIcon> = {
@@ -34,8 +34,8 @@ const ICONS: Record<Platform, SimpleIcon | LucideIcon> = {
   "wii-u": Gamepad2,
   wii: Gamepad,
   "3ds": Gamepad,
-  "ps-vita": siPlaystationvita,
-  psp: siPlaystationportable,
+  "ps-vita": siPlaystation,
+  psp: siPlaystation,
   dreamcast: siSega,
   other: Ellipsis,
 };
