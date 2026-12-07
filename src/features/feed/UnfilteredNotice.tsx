@@ -33,7 +33,8 @@ export function UnfilteredNotice() {
           </Link>
         </p>
       </AlertDescription>
-      <AlertAction>
+      {/* A one-line notice: center the action rather than pin it to the top. */}
+      <AlertAction className="top-1/2 -translate-y-1/2">
         <Button
           variant="ghost"
           size="icon"
