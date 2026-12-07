@@ -22,7 +22,7 @@ test("runs under an IPFS gateway subpath", async ({ page }) => {
     GATEWAY_CID.slice(0, 8),
   );
 
-  await page.getByRole("link", { name: /Browse ports/ }).click();
+  await page.getByRole("link", { name: "Browse ports", exact: true }).click();
   await expect(page).toHaveURL(`${GATEWAY_URL}#/reports`);
   await expect(
     page.getByRole("heading", { level: 1, name: "Reports" }),

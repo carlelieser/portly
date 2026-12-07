@@ -2,7 +2,7 @@ import { type ComponentPropsWithoutRef, type ReactNode } from "react";
 import { ArrowRightIcon } from "@radix-ui/react-icons";
 
 import { cn } from "@/lib/cn";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 
 interface BentoGridProps extends ComponentPropsWithoutRef<"div"> {
   children: ReactNode;
@@ -32,6 +32,17 @@ const BentoGrid = ({ children, className, ...props }: BentoGridProps) => {
     </div>
   );
 };
+
+/** The call to action, shown as link text; the card-wide link handles clicks. */
+const CtaLabel = ({ cta }: { cta: string }) => (
+  <span
+    aria-hidden="true"
+    className={cn(buttonVariants({ variant: "link", size: "sm" }), "p-0")}
+  >
+    {cta}
+    <ArrowRightIcon className="ms-2 h-4 w-4 rtl:rotate-180" />
+  </span>
+);
 
 const BentoCard = ({
   name,
@@ -70,17 +81,7 @@ const BentoCard = ({
           "pointer-events-none flex w-full translate-y-0 transform-gpu flex-row items-center transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 lg:hidden",
         )}
       >
-        <Button
-          variant="link"
-          asChild
-          size="sm"
-          className="pointer-events-auto p-0"
-        >
-          <a href={href}>
-            {cta}
-            <ArrowRightIcon className="ms-2 h-4 w-4 rtl:rotate-180" />
-          </a>
-        </Button>
+        <CtaLabel cta={cta} />
       </div>
     </div>
 
@@ -89,20 +90,19 @@ const BentoCard = ({
         "pointer-events-none absolute bottom-0 hidden w-full translate-y-10 transform-gpu flex-row items-center p-4 opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 lg:flex",
       )}
     >
-      <Button
-        variant="link"
-        asChild
-        size="sm"
-        className="pointer-events-auto p-0"
-      >
-        <a href={href}>
-          {cta}
-          <ArrowRightIcon className="ms-2 h-4 w-4 rtl:rotate-180" />
-        </a>
-      </Button>
+      <CtaLabel cta={cta} />
     </div>
 
     <div className="pointer-events-none absolute inset-0 transform-gpu transition-all duration-300 group-hover:bg-black/3 group-hover:dark:bg-neutral-800/10" />
+    {/* One link covers the whole card, so clicking anywhere on it navigates. */}
+    <a
+      href={href}
+      className="absolute inset-0 z-20 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <span className="sr-only">
+        {name}: {cta}
+      </span>
+    </a>
   </div>
 );
 
