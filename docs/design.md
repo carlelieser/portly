@@ -1,8 +1,8 @@
-# Portly — Design System
+# Design system
 
 Every page is built from shadcn/ui components and a small set of Magic UI
 components on top of the tokens below. Pages never define their own colors,
-spacing, or type sizes. Page-by-page layouts are in [PAGES.md](PAGES.md).
+spacing, or type sizes. Page-by-page layouts are in [pages.md](pages.md).
 
 ## 1. Principles
 
@@ -23,8 +23,8 @@ component picks them up.
 
 - **Base:** shadcn `zinc` neutral palette.
 - **Theme:** dark by default, light available; follows the system setting until the user picks one.
-- **Primary (brand accent):** lime. Used for primary buttons, focus rings, active nav, and links.
-  - Dark theme: `--primary: oklch(0.87 0.21 128)` with `--primary-foreground: oklch(0.21 0.006 286)` (zinc-900 text on lime).
+- **Primary (brand accent):** lime. Used for primary buttons, focus rings, and links.
+  - Dark theme: `--primary: oklch(0.9 0.2 128)` with `--primary-foreground: oklch(0.13 0 0)` (near-black text on lime).
   - Light theme: buttons keep the bright lime with dark text; text links and focus rings use `oklch(0.53 0.15 131)` so they meet AA contrast on white.
   - Never put white text on lime.
   - Lime sits next to emerald (`Complete`). The accent is kept at hue ~128 and emerald at ~162, and status badges always carry their icon and label, so the two never rely on color to be told apart.
@@ -83,7 +83,6 @@ Shared by every page via `src/app/AppShell.tsx`.
 │                                                                         │
 ├─────────────────────────────────────────────────────────────────────────┤
 │ Footer (border-t, py-10, text-sm)                                        │
-│ Portly · Tracks progress, never files.                                   │
 │ CID bafy…x3k [copy]   Arweave tx …9Qa [copy]   Gateways ▾   Mirror it   │
 └─────────────────────────────────────────────────────────────────────────┘
 ```
@@ -91,7 +90,7 @@ Shared by every page via `src/app/AppShell.tsx`.
 ### Header
 
 - **Left:** wordmark `Portly` in Geist Sans 600 with a simple geometric mark (inline SVG, no external file).
-- **Center/left nav:** `Reports`, `Submit`, `About` as `NavigationMenu` links; the active route uses `text-foreground` + underline, the rest `text-muted-foreground`.
+- **Nav:** `Reports`, `Submit`, `About` as ghost `Button` links in `text-muted-foreground`. The current page gets no visual highlight; `aria-current` still marks it for screen readers.
 - **Right:**
   - **Relay status:** a dot (green ≥ 3 connected, amber 1–2, red 0) and `N/M relays`; opens a `Popover` listing each relay's state and latency.
   - **Theme toggle:** Magic UI `animated-theme-toggler`.
@@ -107,7 +106,7 @@ Shared by every page via `src/app/AppShell.tsx`.
 ### Global UI
 
 - **Toasts:** shadcn `sonner`, bottom-right (bottom-center on mobile).
-- **Offline/degraded banner:** an `Alert` under the header when 0 relays are connected, offering "Load from archive".
+- **Offline/degraded banner:** an `Alert` under the header when 0 relays are connected. Loading from the archive is planned (M9).
 - **Page transitions:** none; content sections use `blur-fade` on first render only.
 
 ## 4. Component inventory
@@ -127,44 +126,44 @@ every Magic UI component and status badge lives in `src/dev`, served at
 | `badge`                              | Platform, project type, base for `StatusBadge` |
 | `input`, `textarea`, `label`, `form` | Submit and settings forms                      |
 | `select`                             | Status, platform, project type                 |
-| `command` + `popover`                | Game combobox, search                          |
-| `toggle-group`                       | Feed status and platform filters               |
+| `command` + `popover`                | Game combobox, relay status, author card       |
+| `toggle-group`                       | Feed filters in the mobile filter sheet        |
 | `tabs`                               | Port page and settings sections                |
 | `dialog`, `alert-dialog`             | Key export/import, destructive confirmations   |
 | `sheet`                              | Mobile nav and mobile feed filters             |
-| `dropdown-menu`                      | Sort, gateways, report actions (mute, copy ID) |
-| `tooltip`, `hover-card`              | Truncated values, author key preview           |
+| `dropdown-menu`                      | Feed filters, gateways, report actions         |
+| `tooltip`                            | Truncated values, exact timestamps             |
 | `skeleton`                           | Loading states                                 |
-| `alert`                              | Warnings, offline banner, guardrail notices    |
-| `separator`, `scroll-area`           | Layout                                         |
+| `alert`                              | Warnings, offline banner, unfiltered notice    |
+| `separator`                          | Layout                                         |
 | `switch`                             | Settings toggles                               |
 | `avatar`                             | Author identicons                              |
 | `accordion`                          | About FAQ                                      |
 | `breadcrumb`                         | Port page                                      |
 | `sonner`                             | Toasts                                         |
-| `navigation-menu`                    | Header nav                                     |
 
 ### Magic UI
 
 | Component                        | Where                                      | Purpose                                   |
 | -------------------------------- | ------------------------------------------ | ----------------------------------------- |
 | `animated-grid-pattern`          | Landing hero background                    | Ambient motion behind the headline        |
-| `animated-shiny-text`            | Landing hero eyebrow pill                  | "Decentralized · Open · Permanent"        |
-| `word-rotate`                    | Landing hero headline                      | Rotates target platforms                  |
-| `shimmer-button`                 | Landing primary CTA                        | "Browse ports"                            |
-| `number-ticker`                  | Landing stats, port page agreement         | Live counts                               |
+| `animated-shiny-text`            | Landing hero eyebrow pill                  | "Community-run · Free · Open source"      |
+| `dia-text-reveal`                | Landing hero headline                      | Cycles through target platforms           |
+| `rainbow-button`                 | Landing primary CTA                        | "Browse ports"                            |
+| `number-ticker`                  | Landing stats                              | Live counts                               |
 | `marquee`                        | Landing latest reports                     | Scrolling strip of real report cards      |
 | `bento-grid`                     | Landing "How it works"                     | Four feature cells                        |
 | `animated-beam`                  | Landing architecture cell                  | Browser → relays → archive diagram        |
 | `border-beam`                    | Landing featured port card, submit preview | Highlights one card                       |
-| `terminal`                       | Landing mirrors section                    | Shows `ipfs://` and gateway commands      |
+| `terminal`                       | Landing mirrors section                    | `ipfs pin add` and the mirror URLs        |
 | `blur-fade`                      | Section entrances (landing, about)         | First-render reveal                       |
 | `animated-list`                  | Reports feed "Live" strip                  | New reports slide in                      |
 | `animated-circular-progress-bar` | Submit page                                | Proof-of-work progress                    |
 | `confetti`                       | Submit success                             | One burst per successful publish          |
-| `avatar-circles`                 | Port page agreement                        | Authors who agree with current status     |
 | `animated-theme-toggler`         | Header                                     | Theme switch                              |
 | `dot-pattern`                    | Empty states                               | Subtle background behind empty-state copy |
+| `meteors`                        | Reports page banner                        | Full-bleed header behind the page title   |
+| `smooth-cursor`                  | Whole app (Settings → Appearance)          | Gliding pointer; on by default            |
 
 Anything not listed needs a reason in the PR that adds it.
 
@@ -172,17 +171,17 @@ Anything not listed needs a reason in the PR that adds it.
 
 Built once in `src/components/`, composed from the inventory above.
 
-| Component     | Anatomy                                                                                                                                    |
-| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `StatusBadge` | Icon + label, tinted per §2; sizes `sm` and `lg`                                                                                           |
-| `ReportCard`  | Game (H3) · platform badge · status badge · project name · headline (2-line clamp) · relative time · author avatar + short key · link host |
-| `PortHeader`  | Breadcrumb · game (H1) · project · platform + type badges · large status badge · agreement                                                 |
-| `AuthorChip`  | Identicon `Avatar` + name or short key; `HoverCard` with full key, copy, mute, trust                                                       |
-| `KeyText`     | Mono truncated key/CID/ID with copy button and tooltip                                                                                     |
-| `EmptyState`  | `dot-pattern` background, icon, title, one-line hint, optional action                                                                      |
-| `ErrorState`  | `Alert` (destructive) naming what failed and a retry action                                                                                |
-| `RelayStatus` | Header indicator and popover (§3)                                                                                                          |
-| `FilterBar`   | Search input, status `ToggleGroup`, platform `Select`, sort `DropdownMenu`; collapses into a `Sheet` on mobile                             |
+| Component     | Anatomy                                                                                                                                      |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `StatusBadge` | Icon + label, tinted per §2; sizes `sm` and `lg`                                                                                             |
+| `ReportCard`  | Game (H3) · platform badge · status badge · project name · headline (2-line clamp) · relative time · author avatar + short key · link host   |
+| `PortHeader`  | Breadcrumb · game (H1) · project · platform + type badges · large status badge · agreement                                                   |
+| `AuthorChip`  | Identicon `Avatar` + name or short key; on hover the identicon becomes a copy button. Opens `AuthorCard` (full key, trust, mute, their list) |
+| `KeyText`     | Mono truncated key/CID/ID with copy button and tooltip                                                                                       |
+| `EmptyState`  | `dot-pattern` background, icon, title, one-line hint, optional action                                                                        |
+| `ErrorState`  | `Alert` (destructive) naming what failed and a retry action                                                                                  |
+| `RelayStatus` | Header indicator and popover (§3)                                                                                                            |
+| `FilterBar`   | Search input + a filter button with an active-filter count: `DropdownMenu` with submenus on desktop, `Sheet` of `ToggleGroup`s on mobile     |
 
 Identicons are generated locally from the public key (deterministic SVG); no
 external avatar services.
@@ -191,8 +190,9 @@ external avatar services.
 
 - Durations: 150 ms (hover/press), 250 ms (enter), Magic UI defaults otherwise.
 - With `prefers-reduced-motion: reduce`: background patterns, marquee, beams,
-  word rotation, and confetti are disabled or rendered static; number tickers show
-  the final value.
+  text reveals, meteors, and confetti are disabled or rendered static; number
+  tickers show the final value. The smooth cursor turns off. Settings →
+  Appearance → Reduce motion forces this regardless of the device setting.
 - Animated backgrounds pause when off-screen.
 - No motion on report lists beyond the live strip.
 
@@ -202,4 +202,5 @@ external avatar services.
 - Status labels and button labels use sentence case.
 - Times: relative ("3 h ago") with the exact timestamp in a `Tooltip`.
 - Keys: `npub1abcd…wxyz` (first 4, last 4 after the prefix).
-- Empty, loading, and error copy is specified per page in [PAGES.md](PAGES.md).
+- Counts use thousands separators ("12,345 reports") and are singular only for exactly one.
+- Empty, loading, and error copy is specified per page in [pages.md](pages.md).

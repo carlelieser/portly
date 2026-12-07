@@ -138,7 +138,7 @@
   }
 }
 
-/* Zinc neutrals with a lime accent. See DESIGN.md §2. */
+/* Zinc neutrals with a lime accent. See docs/design.md §2. */
 :root {
   --radius: 0.75rem;
   --background: oklch(1 0 0);

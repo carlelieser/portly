@@ -1,4 +1,4 @@
-// Independent operators; see PLAN.md §7. Overridden at build time by VITE_RELAYS.
+// Independent operators; see docs/architecture.md §7. Overridden at build time by VITE_RELAYS.
 export const DEFAULT_RELAYS = [
   "wss://relay.damus.io",
   "wss://nos.lol",
