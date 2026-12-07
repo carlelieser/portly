@@ -6,6 +6,7 @@ import type { FeedStore } from "@/features/feed/feed-store";
 import { FeedProvider } from "@/features/feed/FeedProvider";
 import type { IdentityService } from "@/features/identity/identity-service";
 import { IdentityProvider } from "@/features/identity/IdentityProvider";
+import { CursorPreference } from "@/features/preferences/CursorPreference";
 import { MotionPreference } from "@/features/preferences/MotionPreference";
 import type { PreferencesStore } from "@/features/preferences/preferences-store";
 import { PreferencesProvider } from "@/features/preferences/PreferencesProvider";
@@ -32,6 +33,7 @@ export function Providers({
     >
       <PreferencesProvider store={preferencesStore}>
         <MotionPreference>
+          <CursorPreference />
           <TooltipProvider>
             <FeedProvider store={feedStore}>
               <IdentityProvider service={identityService}>

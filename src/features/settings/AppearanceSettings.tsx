@@ -76,6 +76,31 @@ function ReduceMotionField() {
   );
 }
 
+function SmoothCursorField() {
+  const { smoothCursor } = usePreferences();
+  const preferences = usePreferencesStore();
+  const toggle = (isOn: boolean) => {
+    preferences.update((current) => ({ ...current, smoothCursor: isOn }));
+    toast(isOn ? "Smooth cursor on" : "Smooth cursor off");
+  };
+  return (
+    <Field orientation="horizontal">
+      <FieldContent>
+        <FieldLabel htmlFor="smooth-cursor">Smooth cursor</FieldLabel>
+        <FieldDescription>
+          Swaps your pointer for one that glides after the mouse. Stays off when
+          motion is reduced.
+        </FieldDescription>
+      </FieldContent>
+      <Switch
+        id="smooth-cursor"
+        checked={smoothCursor}
+        onCheckedChange={toggle}
+      />
+    </Field>
+  );
+}
+
 export function AppearanceSettings() {
   return (
     <SettingsSection
@@ -84,6 +109,7 @@ export function AppearanceSettings() {
     >
       <ThemeField />
       <ReduceMotionField />
+      <SmoothCursorField />
     </SettingsSection>
   );
 }

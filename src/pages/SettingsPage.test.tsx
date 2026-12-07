@@ -242,4 +242,12 @@ describe("appearance settings", () => {
     expect(preferences.getSnapshot().reduceMotion).toBe(true);
     expect(document.documentElement).toHaveClass("reduce-motion");
   });
+
+  it("saves the smooth cursor switch", async () => {
+    const { user, preferences } = renderSettings("/settings?tab=appearance");
+
+    await user.click(screen.getByRole("switch", { name: "Smooth cursor" }));
+
+    expect(preferences.getSnapshot().smoothCursor).toBe(true);
+  });
 });
