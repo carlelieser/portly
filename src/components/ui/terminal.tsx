@@ -101,6 +101,9 @@ export const AnimatedSpan = ({
       onAnimationComplete={() => {
         if (!sequence) return;
         if (itemIndex === null) return;
+        // The hidden starting state also "completes". Only a line that was
+        // shown may hand off, or a leading span skips the whole sequence.
+        if (!hasStarted) return;
         sequence.completeItem(itemIndex);
       }}
       {...props}

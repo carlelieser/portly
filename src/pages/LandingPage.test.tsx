@@ -87,4 +87,26 @@ describe("LandingPage", () => {
       screen.getByRole("heading", { name: "How it works" }),
     ).toBeInTheDocument();
   });
+
+  it("sends each how-it-works card to the place to act", () => {
+    renderLanding();
+    const section = within(
+      screen.getByRole("region", { name: "How it works" }),
+    );
+
+    // Bento cards render their link once for mobile and once for desktop.
+    const hrefs = new Set(
+      section.getAllByRole("link").map((link) => link.getAttribute("href")),
+    );
+    expect([...hrefs]).toEqual([
+      "#/submit",
+      "#/reports",
+      "#/about",
+      "#/settings?tab=curation",
+    ]);
+    // The example port is an illustration, not a real report.
+    expect(
+      section.queryByRole("heading", { name: "Starfall Racers" }),
+    ).not.toBeInTheDocument();
+  });
 });

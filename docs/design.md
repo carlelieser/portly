@@ -144,26 +144,26 @@ every Magic UI component and status badge lives in `src/dev`, served at
 
 ### Magic UI
 
-| Component                        | Where                                      | Purpose                                   |
-| -------------------------------- | ------------------------------------------ | ----------------------------------------- |
-| `animated-grid-pattern`          | Landing hero background                    | Ambient motion behind the headline        |
-| `animated-shiny-text`            | Landing hero eyebrow pill                  | "Community-run · Free · Open source"      |
-| `dia-text-reveal`                | Landing hero headline                      | Cycles through target platforms           |
-| `rainbow-button`                 | Landing primary CTA                        | "Browse ports"                            |
-| `number-ticker`                  | Landing stats                              | Live counts                               |
-| `marquee`                        | Landing latest reports                     | Scrolling strip of real report cards      |
-| `bento-grid`                     | Landing "How it works"                     | Four feature cells                        |
-| `animated-beam`                  | Landing architecture cell                  | Browser → relays → archive diagram        |
-| `border-beam`                    | Landing featured port card, submit preview | Highlights one card                       |
-| `terminal`                       | Landing mirrors section                    | `ipfs pin add` and the mirror URLs        |
-| `blur-fade`                      | Section entrances (landing, about)         | First-render reveal                       |
-| `animated-list`                  | Reports feed "Live" strip                  | New reports slide in                      |
-| `animated-circular-progress-bar` | Submit page                                | Proof-of-work progress                    |
-| `confetti`                       | Submit success                             | One burst per successful publish          |
-| `animated-theme-toggler`         | Header                                     | Theme switch                              |
-| `dot-pattern`                    | Empty states                               | Subtle background behind empty-state copy |
-| `meteors`                        | Reports page banner                        | Full-bleed header behind the page title   |
-| `smooth-cursor`                  | Whole app (Settings → Appearance)          | Gliding pointer; on by default            |
+| Component                        | Where                                      | Purpose                                    |
+| -------------------------------- | ------------------------------------------ | ------------------------------------------ |
+| `animated-grid-pattern`          | Landing hero background                    | Ambient motion behind the headline         |
+| `animated-shiny-text`            | Landing hero eyebrow pill                  | "Community-run · Free · Open source"       |
+| `dia-text-reveal`                | Landing hero headline                      | Cycles through target platforms            |
+| `rainbow-button`                 | Landing primary CTA                        | "Browse ports"                             |
+| `number-ticker`                  | Landing stats                              | Live counts                                |
+| `marquee`                        | Landing latest reports                     | Scrolling strip of real report cards       |
+| `bento-grid`                     | Landing "How it works"                     | Four cards, each with an example and a CTA |
+| `animated-beam`                  | About "Under the hood"                     | Browser → relays → everyone else diagram   |
+| `border-beam`                    | Landing featured port card, submit preview | Highlights one card                        |
+| `terminal`                       | Landing mirrors section                    | `ipfs pin add` and the mirror URLs         |
+| `blur-fade`                      | Section entrances (landing, about)         | First-render reveal                        |
+| `animated-list`                  | Reports feed "Live" strip                  | New reports slide in                       |
+| `animated-circular-progress-bar` | Submit page                                | Proof-of-work progress                     |
+| `confetti`                       | Submit success                             | One burst per successful publish           |
+| `animated-theme-toggler`         | Header                                     | Theme switch                               |
+| `dot-pattern`                    | Empty states                               | Subtle background behind empty-state copy  |
+| `meteors`                        | Reports page banner                        | Full-bleed header behind the page title    |
+| `smooth-cursor`                  | Whole app (Settings → Appearance)          | Gliding pointer; on by default             |
 
 Anything not listed needs a reason in the PR that adds it.
 

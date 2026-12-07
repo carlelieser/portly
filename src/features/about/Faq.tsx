@@ -31,7 +31,7 @@ const QUESTIONS = [
   {
     question: "Can I delete a report?",
     answer:
-      "You can publish a newer report for the same port, which replaces yours everywhere. Relays may honour deletion requests, but copies already archived stay archived.",
+      "You can publish a newer report for the same port, which replaces yours everywhere. Relays may honour deletion requests, but copies other people already saved may remain.",
   },
 ];
 

@@ -1,4 +1,4 @@
-import { Archive, Laptop, RadioTower } from "lucide-react";
+import { Laptop, RadioTower, Users } from "lucide-react";
 import { forwardRef, useRef, type ReactNode, type RefObject } from "react";
 
 import { AnimatedBeam } from "@/components/ui/animated-beam";
@@ -30,11 +30,11 @@ interface RelayNodeProps {
   isCompact: boolean;
   container: RefObject<HTMLDivElement | null>;
   browser: RefObject<HTMLDivElement | null>;
-  archive: RefObject<HTMLDivElement | null>;
+  readers: RefObject<HTMLDivElement | null>;
 }
 
 function RelayNode(props: RelayNodeProps) {
-  const { index, count, isCompact, container, browser, archive } = props;
+  const { index, count, isCompact, container, browser, readers } = props;
   const relay = useRef<HTMLDivElement>(null);
   return (
     <>
@@ -54,7 +54,7 @@ function RelayNode(props: RelayNodeProps) {
       <AnimatedBeam
         containerRef={container}
         fromRef={relay}
-        toRef={archive}
+        toRef={readers}
         delay={1 + index * 0.2}
       />
     </>
@@ -67,7 +67,7 @@ interface RelayDiagramProps {
   isCompact?: boolean;
 }
 
-/** Browser publishes to several relays; an archive copies from them. */
+/** Your browser publishes to several relays; everyone else reads from them. */
 export function RelayDiagram({
   className,
   isCompact = false,
@@ -75,7 +75,7 @@ export function RelayDiagram({
   const count = isCompact ? 3 : RELAY_COUNT;
   const container = useRef<HTMLDivElement>(null);
   const browser = useRef<HTMLDivElement>(null);
-  const archive = useRef<HTMLDivElement>(null);
+  const readers = useRef<HTMLDivElement>(null);
   return (
     <div
       ref={container}
@@ -96,12 +96,12 @@ export function RelayDiagram({
             isCompact={isCompact}
             container={container}
             browser={browser}
-            archive={archive}
+            readers={readers}
           />
         ))}
       </div>
-      <Node ref={archive} label="Permanent archive">
-        <Archive />
+      <Node ref={readers} label="Everyone else">
+        <Users />
       </Node>
     </div>
   );

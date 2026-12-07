@@ -17,7 +17,7 @@ test("shows live reports on the landing page and leads to the feed", async ({
     page.getByTestId("report-card").filter({ hasText: game }).first(),
   ).toBeAttached();
 
-  await page.getByRole("link", { name: /Browse ports/ }).click();
+  await page.getByRole("link", { name: "Browse ports", exact: true }).click();
   await expect(
     page.getByRole("heading", { level: 1, name: "Reports" }),
   ).toBeVisible();
