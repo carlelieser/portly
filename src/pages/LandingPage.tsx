@@ -5,7 +5,6 @@ import { useCuration } from "@/features/curation/use-curation";
 import { useFeed } from "@/features/feed/feed-context";
 import { FeaturedPort } from "@/features/landing/FeaturedPort";
 import { FinalCta } from "@/features/landing/FinalCta";
-import { Guardrails } from "@/features/landing/Guardrails";
 import { Hero } from "@/features/landing/Hero";
 import { HowItWorks } from "@/features/landing/HowItWorks";
 import {
@@ -61,9 +60,6 @@ export function LandingPage() {
       ) : null}
       <Reveal>
         <Mirrors />
-      </Reveal>
-      <Reveal>
-        <Guardrails />
       </Reveal>
       <Reveal>
         <FinalCta />

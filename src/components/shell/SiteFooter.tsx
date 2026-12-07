@@ -60,13 +60,7 @@ export function SiteFooter({ location }: { location: BuildLocation }) {
   return (
     <footer className="border-t py-10 text-sm">
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 md:flex-row md:items-center md:justify-between md:px-6">
-        <p>
-          <span className="font-semibold">Portly</span>
-          <span className="text-muted-foreground">
-            {" "}
-            · Tracks progress, never files.
-          </span>
-        </p>
+        <p className="font-semibold">Portly</p>
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
           <BuildId location={location} />
           <GatewayMenu location={location} />

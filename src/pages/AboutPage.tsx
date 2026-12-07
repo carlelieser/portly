@@ -5,7 +5,6 @@ import {
   HowItWorksSection,
   Moderation,
   WhatItIs,
-  WhatItIsnt,
 } from "@/features/about/AboutSections";
 import { Faq } from "@/features/about/Faq";
 import { MirrorSection } from "@/features/about/MirrorSection";
@@ -29,7 +28,6 @@ export function AboutPage() {
         </p>
       </header>
       <WhatItIs />
-      <WhatItIsnt />
       <HowItWorksSection />
       <Moderation />
       <MirrorSection />
