@@ -15,8 +15,8 @@ export function MainNav({ className, onNavigate }: MainNavProps) {
         <Button
           key={item.to}
           variant="ghost"
-          // The current page keeps the hover background; NavLink sets aria-current.
-          className="justify-start text-muted-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground"
+          // No active styling; NavLink still sets aria-current for screen readers.
+          className="justify-start text-muted-foreground"
           asChild
         >
           <NavLink to={item.to} onClick={onNavigate}>
