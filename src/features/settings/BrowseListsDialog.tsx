@@ -1,6 +1,7 @@
 import { Library } from "lucide-react";
 import { useState } from "react";
 
+import { EmptyState } from "@/components/EmptyState";
 import { RelativeTime } from "@/components/RelativeTime";
 import { Button } from "@/components/ui/button";
 import {
@@ -81,9 +82,12 @@ function DirectoryBody({ directory }: { directory: Directory }) {
   }
   if (directory.lists.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
-        No one has published a list on your relays yet.
-      </p>
+      <EmptyState
+        Icon={Library}
+        title="No lists yet"
+        hint="No one has published a list on your relays. Lists show up here as people share them."
+        isCompact
+      />
     );
   }
   return (
