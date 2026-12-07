@@ -116,7 +116,17 @@ describe("parseReportEvent", () => {
     });
   });
 
-  it("rejects links outside the allowlist even when signed", () => {
+  it("accepts a self-hosted source link", () => {
+    const content = JSON.stringify({
+      ...JSON.parse(template.content),
+      link: "https://git.example.org/owner/repo",
+    });
+    const result = parseReportEvent(sign({ ...template, content }), 0);
+
+    expect(result.ok).toBe(true);
+  });
+
+  it("rejects links to game files even when signed", () => {
     const content = JSON.stringify({
       ...JSON.parse(template.content),
       link: "https://example.com/game.iso",
