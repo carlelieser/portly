@@ -43,7 +43,7 @@ describe("routes", () => {
     renderAt("/port/portly%3Av1%3Asonic-mania%3Aswitch%3Adecomp");
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "Port" }),
+      screen.getByRole("status", { name: "Loading port" }),
     ).toBeInTheDocument();
   });
 

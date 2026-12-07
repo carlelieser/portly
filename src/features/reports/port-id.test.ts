@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { portIdFor } from "./port-id";
+import { portIdentityFromId, portIdFor } from "./port-id";
 import { slugify } from "./slug";
 
 describe("slugify", () => {
@@ -46,5 +46,23 @@ describe("portIdFor", () => {
         platformName: "Sega Saturn",
       }),
     ).toBe("portly:v1:sonic-mania:other-sega-saturn:mania-decomp");
+  });
+});
+
+describe("portIdentityFromId", () => {
+  it.each([
+    "portly:v1:sonic-mania:switch:mania-decomp",
+    "portly:v1:sonic-mania:other-sega-saturn:mania-decomp",
+  ])("recovers an identity that maps back to %s", (portId) => {
+    expect(portIdFor(portIdentityFromId(portId)!)).toBe(portId);
+  });
+
+  it.each([
+    "portly:v2:a:switch:b",
+    "portly:v1:a:n64:b",
+    "portly:v1:a:switch",
+    "nonsense",
+  ])("rejects %s", (portId) => {
+    expect(portIdentityFromId(portId)).toBeNull();
   });
 });
