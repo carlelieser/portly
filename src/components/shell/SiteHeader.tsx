@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import type { RelayConnection } from "@/features/feed/feed-store";
 
+import { GitHubLink } from "./GitHubLink";
 import { MainNav } from "./MainNav";
 import { MobileNav } from "./MobileNav";
 import { RelayStatus } from "./RelayStatus";
@@ -20,6 +21,7 @@ export function SiteHeader({ relays }: { relays: RelayConnection[] }) {
         <div className="ml-auto flex items-center gap-1">
           <RelayStatus relays={relays} />
           <ThemeToggle />
+          <GitHubLink />
           <Button variant="ghost" size="icon" asChild>
             <Link to="/settings" aria-label="Settings">
               <Settings />
