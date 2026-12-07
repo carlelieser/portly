@@ -30,10 +30,3 @@ export const PLACEHOLDER_PAGES: PlaceholderPageSpec[] = [
     milestone: "M6",
   },
 ];
-
-export const LANDING_PAGE: PlaceholderPageSpec = {
-  path: "/",
-  title: "Community port progress, tracked in the open",
-  description: "No servers to seize. No company in the middle.",
-  milestone: "M6",
-};

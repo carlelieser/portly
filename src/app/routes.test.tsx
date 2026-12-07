@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { fakeFeedStore } from "@/features/feed/testing/fake-relays";
 
-import { LANDING_PAGE, NAV_ITEMS, PLACEHOLDER_PAGES } from "./navigation";
+import { NAV_ITEMS, PLACEHOLDER_PAGES } from "./navigation";
 import { Providers } from "./Providers";
 import { routes } from "./routes";
 
@@ -27,7 +27,10 @@ describe("routes", () => {
     renderAt("/");
 
     expect(
-      screen.getByRole("heading", { level: 1, name: LANDING_PAGE.title }),
+      screen.getByRole("heading", {
+        level: 1,
+        name: /Community port progress/,
+      }),
     ).toBeInTheDocument();
   });
 
