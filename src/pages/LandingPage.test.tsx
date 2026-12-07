@@ -60,7 +60,7 @@ describe("LandingPage", () => {
     ).toBeInTheDocument();
     expect(statValue("ports tracked")).toBe("2");
     expect(statValue("reports")).toBe("3");
-    expect(statValue("relays online")).toBe("1");
+    expect(statValue("relay online")).toBe("1");
     expect(screen.getByTestId("featured-port")).toHaveTextContent(
       "Sonic Mania",
     );
