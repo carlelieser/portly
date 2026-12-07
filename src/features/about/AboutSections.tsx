@@ -1,7 +1,6 @@
 import { Link } from "react-router";
 
 import { RelayDiagram } from "@/features/landing/RelayDiagram";
-import { LINK_HOSTS } from "@/features/reports/schema";
 
 import { ProseSection } from "./Prose";
 
@@ -15,8 +14,9 @@ export function WhatItIs() {
         it.
       </p>
       <p>
-        Reports link only to source code on {LINK_HOSTS.join(", ")}, for
-        projects that run on your own copy of the game.
+        Reports link to a project's source code or page, wherever it's hosted,
+        for projects that run on your own copy of the game. Links to game files
+        are refused.
       </p>
     </ProseSection>
   );

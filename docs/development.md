@@ -64,7 +64,7 @@ apply tokens. The inventory, and what each component is for, is in
 
 ## Testing
 
-- **Unit:** schema validation, event build and parse round trips, derived-state rules, the link allowlist, release announcements.
+- **Unit:** schema validation, event build and parse round trips, derived-state rules, the source-link rules, release announcements.
 - **Integration:** the feed store against a fake transport and cache; merge, dedup, and replaceable-event behavior.
 - **E2E (Playwright):** runs against an in-memory NIP-01 relay (`e2e/mock-relay.mjs`) that Playwright starts, so no Docker is needed locally or in CI. Covers submitting a report and seeing it on the feed, landing page, and port page; muting an author; and each page's loading, empty, and error states.
 - **Gateway check:** serves the built site under IPFS- and Arweave-style paths to verify relative assets, hash routing, and build detection.

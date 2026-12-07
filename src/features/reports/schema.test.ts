@@ -109,12 +109,15 @@ describe("reportInputSchema", () => {
 describe("linkProblem", () => {
   it.each([
     "https://github.com/owner/repo",
-    "https://gitlab.com/group/project",
-    "https://codeberg.org/owner/repo",
     "https://git.sr.ht/~owner/repo",
+    "https://git.example.org/owner/repo",
+    "https://forgejo.my-port.dev/team/port",
+    "https://example.com/blog/2024/progress-update.html",
   ])("allows %s", (link) => {
     expect(linkProblem(link)).toBeNull();
   });
+
+  const LOCAL = "Links must point to a public website, not a local address";
 
   it.each([
     ["not a url", "Enter a full URL starting with https://"],
@@ -123,17 +126,24 @@ describe("linkProblem", () => {
       "https://user:pass@github.com/owner/repo",
       "Links can't contain a username or password",
     ],
+    ["https://localhost/repo", LOCAL],
+    ["https://192.168.1.20/repo", LOCAL],
+    ["https://0x7f.1/repo", LOCAL],
+    ["https://[::1]/repo", LOCAL],
+    ["https://nas.local/repo", LOCAL],
+    ["https://git.corp.internal/repo", LOCAL],
+    ["https://intranet/repo", LOCAL],
     [
-      "https://example.com/rom.zip",
-      expect.stringContaining("Links must point to"),
+      "https://example.com/files/rom.zip",
+      "Link to the project's page, not a file download (.zip)",
     ],
     [
-      "https://github.com.evil.example/repo",
-      expect.stringContaining("Links must point to"),
+      "https://raw.githubusercontent.com/owner/repo/main/game.ISO",
+      "Link to the project's page, not a file download (.iso)",
     ],
     [
-      "https://raw.githubusercontent.com/owner/repo/main/game.iso",
-      expect.stringContaining("Links must point to"),
+      "https://example.org/dl/title.nsp?mirror=2",
+      "Link to the project's page, not a file download (.nsp)",
     ],
   ])("rejects %s", (link, message) => {
     expect(linkProblem(link)).toEqual(message);

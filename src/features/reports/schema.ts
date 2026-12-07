@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { blockedExtension, isPrivateHost } from "./link-rules";
 import { slugify } from "./slug";
 import { PORT_STATUSES } from "./status";
 
@@ -32,15 +33,6 @@ export const PROJECT_TYPES = [
   "engine",
 ] as const;
 
-// Changed only by app releases; see docs/architecture.md §6.
-export const LINK_HOSTS = [
-  "github.com",
-  "gitlab.com",
-  "codeberg.org",
-  "sr.ht",
-  "git.sr.ht",
-] as const;
-
 export const LIMITS = {
   game: 120,
   platformName: 40,
@@ -50,8 +42,6 @@ export const LIMITS = {
   issues: 2000,
   notes: 2000,
 } as const;
-
-const LINK_HOST_SET: ReadonlySet<string> = new Set(LINK_HOSTS);
 
 export function linkProblem(value: string): string | null {
   let url: URL;
@@ -63,8 +53,11 @@ export function linkProblem(value: string): string | null {
   if (url.protocol !== "https:") return "Links must use https://";
   const hasCredentials = url.username !== "" || url.password !== "";
   if (hasCredentials) return "Links can't contain a username or password";
-  if (!LINK_HOST_SET.has(url.hostname))
-    return `Links must point to ${LINK_HOSTS.join(", ")}`;
+  if (isPrivateHost(url.hostname))
+    return "Links must point to a public website, not a local address";
+  const extension = blockedExtension(url.pathname);
+  if (extension)
+    return `Link to the project's page, not a file download (.${extension})`;
   return null;
 }
 

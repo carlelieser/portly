@@ -36,10 +36,10 @@ export function HowItWorks() {
           background={<HistoryExample />}
         />
         <BentoCard
-          name="Source links only"
+          name="Links to source, not files"
           className="md:col-span-1"
           Icon={ShieldCheck}
-          description="Reports link to a project's code on a known host, so you can check it yourself. Never to game files."
+          description="Reports link to a project's code, wherever it's hosted, so you can check it yourself. Links to game files are refused."
           href="#/about"
           cta="Read more"
           background={<SourceExample />}

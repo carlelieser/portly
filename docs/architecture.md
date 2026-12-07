@@ -104,7 +104,7 @@ the archive and by clients that cached earlier versions.
 | `project`               | string  | Project name, 1–80 chars                                                                                                                                                                      |
 | `status`                | enum    | `planned`, `in-progress`, `playable`, `complete`, `abandoned`                                                                                                                                 |
 | `title`                 | string  | Report headline, 1–140 chars                                                                                                                                                                  |
-| `link`                  | URL     | `https` only; host must be on the allowlist (§6)                                                                                                                                              |
+| `link`                  | URL     | `https` only, no credentials, a public host (no localhost, IP, or `.local`-style names), and not a game-file download (§6)                                                                    |
 | `projectType`           | enum    | `decompilation`, `reimplementation`, `recompilation`, `source-port`, `engine`                                                                                                                 |
 | `requiresOriginalFiles` | `true`  | Must be `true`; reports without it are rejected                                                                                                                                               |
 | `issues`                | string  | Known issues, ≤ 2000 chars                                                                                                                                                                    |
@@ -133,8 +133,8 @@ For each `d` tag (one port):
 
 All filtering happens in the client. Nothing is deleted centrally.
 
-1. **Validation:** events that fail the schema, the link-host allowlist, or signature verification are dropped.
-2. **Link-host allowlist:** built into the app as part of the schema, not a curation list: `github.com`, `gitlab.com`, `codeberg.org`, `sr.ht`, `git.sr.ht`. Changed only by app releases.
+1. **Validation:** events that fail the schema, the source-link rules, or signature verification are dropped.
+2. **Source-link rules:** built into the app as part of the schema, not a curation list (`src/features/reports/link-rules.ts`). Any public `https://` host is allowed, so self-hosted forges and project sites work. Links are refused if they carry a username or password, point to a private address (`localhost`, IP literals, single-label names, `.local`, `.internal`, `.lan`, `.home.arpa`), or end in an archive, disc-image, or ROM extension (`.zip`, `.iso`, `.nsp`, …). Changed only by app releases; builds released before a change keep their own rules.
 3. **Proof-of-work (NIP-13):** computed in a Web Worker.
    - **16 bits** (about 1–3 s on a laptop) for every report.
    - **20 bits** (about 15–40 s) while the author has fewer than 3 earlier reports known to the client, to make throwaway spam keys expensive.
@@ -146,7 +146,7 @@ All filtering happens in the client. Nothing is deleted centrally.
    - A **muted** list: authors whose reports are hidden.
    - Both start **empty**. Users build their own from the author menu, and can optionally **subscribe** to lists published by other people (any npub).
    - Published as NIP-51 follow sets (kind 30000) with `d` tags `portly:trusted` and `portly:muted`, so they never overwrite a user's general Nostr mute list (kind 10000). Your own lists override subscribed ones; muting wins over trusting.
-5. **No default list.** Portly ships with no curation publisher, so no person or key decides what everyone sees. Protections that apply to all users are the schema, the link-host allowlist, proof-of-work, and rate limits. The reports page shows a dismissible notice that reports are unfiltered, linking to Settings → Curation.
+5. **No default list.** Portly ships with no curation publisher, so no person or key decides what everyone sees. Protections that apply to all users are the schema, the source-link rules, proof-of-work, and rate limits. The reports page shows a dismissible notice that reports are unfiltered, linking to Settings → Curation.
 6. **Rate limits:** the client ignores more than 5 reports per author in any rolling hour. Decided by timestamps, so every client drops the same reports whatever order they arrive in.
 
 ## 7. Relays
@@ -182,7 +182,7 @@ See [releasing.md](releasing.md) for setup.
 
 ## 10. Legal guardrails
 
-- Track progress, never files. Enforced by the schema and the link-host allowlist.
+- Track progress, never files. Enforced by the schema, which refuses links to archives, disc images, and ROMs.
 - Game names in plain text only; no logos, box art, or asset screenshots.
 - `requiresOriginalFiles` is mandatory.
 - The About page states what Portly is, that reports link to source code only, and how list publishers respond to valid complaints.
