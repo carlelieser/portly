@@ -70,25 +70,31 @@ the archive and by clients that cached earlier versions.
 {
   "kind": 30078,
   "tags": [
-    ["d", "portly:v1:<game-slug>:<platform-slug>:<project-slug>"],
+    ["d", "portly:v1:sonic-mania:switch:sonic-mania-decomp"],
     ["t", "portly"],
+    ["schema", "1"],
     ["game", "Sonic Mania"],
     ["platform", "switch"],
     ["project", "sonic-mania-decomp"],
+    ["type", "decompilation"],
     ["status", "playable"],
-    ["schema", "1"]
+    ["alt", "Portly report: Sonic Mania on switch is Playable"]
   ],
-  "content": "{\"title\":\"…\",\"link\":\"https://github.com/…\",\"issues\":\"…\",\"version\":\"…\",\"notes\":\"…\"}"
+  "content": "{\"title\":\"…\",\"link\":\"https://github.com/…\",\"requiresOriginalFiles\":true,\"issues\":\"…\",\"version\":\"…\",\"notes\":\"…\"}"
 }
 ```
 
-Tags hold the fields used to query and filter; `content` holds the free-form fields.
+- **Tags** hold the identity and filter fields; `content` holds the free-form fields. A `platform-name` tag is added when `platform` is `other`.
+- **Relay queries** use only single-letter tags (`#t`, `#d`), since relays index only those. Filtering by game, platform, or status happens in the client.
+- **`alt`** (NIP-31) describes the report for Nostr clients that don't know Portly.
+- **Port ID (`d` tag):** `portly:v1:<game>:<platform>:<project>`, each part slugged (lowercased, Latin accents removed, other scripts kept, punctuation collapsed to `-`). An `other` platform becomes `other-<name>`. Parsers recompute it from the fields and reject events whose `d` tag doesn't match.
+- **Parsing** (`parseReportEvent`) returns a typed failure (`wrong-kind`, `not-portly`, `unsupported-schema`, `bad-signature`, `bad-content`, `invalid-fields`, `port-id-mismatch`) rather than throwing. Proof-of-work and curation are checked later, in M4 and M7.
 
 ### Fields
 
 | Field                   | Type    | Rules                                                                                                                                                                                         |
 | ----------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `game`                  | string  | Plain-text title, 1–120 chars                                                                                                                                                                 |
+| `game`                  | string  | Plain-text title, 1–120 chars, must contain a letter or number                                                                                                                                |
 | `platform`              | enum    | Target platform: `pc-windows`, `pc-linux`, `macos`, `android`, `ios`, `web`, `switch`, `wii-u`, `wii`, `3ds`, `ps-vita`, `psp`, `dreamcast`, `other`. New platforms are added in app releases |
 | `platformName`          | string? | Required when `platform` is `other`, 1–40 chars; shown as-is and slugged into the `d` tag                                                                                                     |
 | `project`               | string  | Project name, 1–80 chars                                                                                                                                                                      |
