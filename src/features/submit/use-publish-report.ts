@@ -13,6 +13,7 @@ import { portIdFor } from "@/features/reports/port-id";
 import type { ReportInput } from "@/features/reports/schema";
 
 import { signReport } from "./sign-report";
+import { errorMessage } from "@/lib/error-message";
 
 export type PublishState =
   | { phase: "editing" }
@@ -28,10 +29,6 @@ export type PublishState =
   | { phase: "error"; message: string };
 
 const EDITING: PublishState = { phase: "editing" };
-
-function describe(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
 
 function useRelaySender(setState: (state: PublishState) => void) {
   const store = useFeedStore();
@@ -84,7 +81,7 @@ export function usePublishReport(miner: Miner) {
       setState(
         error instanceof MiningCancelled
           ? EDITING
-          : { phase: "error", message: describe(error) },
+          : { phase: "error", message: errorMessage(error) },
       );
     }
   };

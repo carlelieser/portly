@@ -13,6 +13,7 @@ import { APP_TAG, REPORT_KIND } from "@/features/reports/schema";
 
 import type { ReportCache } from "./report-cache";
 import { latestPerAuthor, ReportIndex, type IndexChange } from "./report-index";
+import { errorMessage } from "@/lib/error-message";
 
 export interface RelayConnection {
   url: string;
@@ -61,10 +62,6 @@ const STATUS_POLL_MS = 2000;
 const EMIT_DELAY_MS = 50;
 const MAX_LIVE_REPORTS = 10;
 const QUERY_WAIT_MS = 4000;
-
-function describe(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
-}
 
 export class FeedStore {
   private readonly index = new ReportIndex();
@@ -167,7 +164,7 @@ export class FeedStore {
       this.scheduleEmit();
     } catch (error) {
       this.update({
-        cacheIssue: `Couldn't read cached reports: ${describe(error)}`,
+        cacheIssue: `Couldn't read cached reports: ${errorMessage(error)}`,
       });
     }
   }
@@ -194,7 +191,9 @@ export class FeedStore {
     try {
       await this.options.cache.save([event]);
     } catch (error) {
-      this.update({ cacheIssue: `Couldn't cache reports: ${describe(error)}` });
+      this.update({
+        cacheIssue: `Couldn't cache reports: ${errorMessage(error)}`,
+      });
     }
   }
 
