@@ -141,8 +141,9 @@ All filtering happens in the client. Nothing is deleted centrally.
    - A **trusted** list: authors whose reports set the current status.
    - A **muted** list: authors whose reports are hidden.
    - Both start **empty**. Users build their own from the author menu, and can optionally **subscribe** to lists published by other people (any npub).
+   - Published as NIP-51 follow sets (kind 30000) with `d` tags `portly:trusted` and `portly:muted`, so they never overwrite a user's general Nostr mute list (kind 10000). Your own lists override subscribed ones; muting wins over trusting.
 5. **No default list.** Portly ships with no curation publisher, so no person or key decides what everyone sees. Protections that apply to all users are the schema, the link-host allowlist, proof-of-work, and rate limits. The reports page shows a dismissible notice that reports are unfiltered, linking to Settings → Curation.
-6. **Rate limits:** the client ignores more than 5 reports per author per hour.
+6. **Rate limits:** the client ignores more than 5 reports per author in any rolling hour. Decided by timestamps, so every client drops the same reports whatever order they arrive in.
 
 ## 7. Relays
 
