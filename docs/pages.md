@@ -31,12 +31,12 @@ visitors to the reports or the submit form. The only page with heavy Magic UI us
 │  H2 "Happening now"                                              View all →              │
 │  ◀ marquee of ReportCard (pause on hover, two rows on lg, opposite directions) ▶          │
 ├───────────────────────────── How it works (bento-grid, 3 cols) ─────────────────────────┤
-│ ┌──────────── Signed reports (col-span-2) ─────┐ ┌──── Many relays ──────────┐           │
-│ │ sample report JSON in a Card                  │ │ animated-beam: browser →  │           │
-│ └───────────────────────────────────────────────┘ │ 4 relay nodes → archive   │           │
-│ ┌──── Permanent archive ───┐ ┌──── You choose the filter (col-span-2) ────────┐           │
-│ │ Arweave copy (M9)        │ │ trusted / muted list toggle mock               │           │
-│ └──────────────────────────┘ └────────────────────────────────────────────────┘           │
+│ ┌──── Anyone can report progress (col-span-2) ─┐ ┌──── See where it stands ──┐           │
+│ │ example ReportCard → "Submit a report"        │ │ status history → "Browse" │           │
+│ └───────────────────────────────────────────────┘ └───────────────────────────┘           │
+│ ┌──── Source links only ───┐ ┌──── You decide whose reports count (col-span-2) ┐          │
+│ │ allowed code hosts       │ │ trusted / muted / followed authors → "Set up…"  │          │
+│ └──────────────────────────┘ └─────────────────────────────────────────────────┘          │
 ├───────────────────────────── Featured port ─────────────────────────────────────────────┤
 │  ReportCard (lg size) with border-beam: most-updated port this week   → port page        │
 ├───────────────────────────── Mirrors ───────────────────────────────────────────────────┤
@@ -48,8 +48,9 @@ visitors to the reports or the submit form. The only page with heavy Magic UI us
 ```
 
 - **Data:** stats and marquee come from the same relay query as the feed (latest 50 reports); stats count distinct `d` tags, valid events, and connected relays.
+- **How it works** speaks to players and port developers, not to protocol details: each card shows one made-up example port (marked as an illustration and hidden from assistive tech) and links to where to act. Relays and signatures are explained on the About page.
 - **Sections:** each below the hero enters with `blur-fade`; sections use `py-24`.
-- **Mobile:** hero `min-h-[70vh]`, CTAs stack full-width; stats become a 1×3 vertical list; marquee one row; bento collapses to one column with the beam cell shown as a static diagram; terminal goes below the copy.
+- **Mobile:** hero `min-h-[70vh]`, CTAs stack full-width; stats become a 1×3 vertical list; marquee one row; bento collapses to one column; terminal goes below the copy.
 - **Loading:** stats show `—`; marquee shows 6 skeleton cards; hero renders immediately (no data).
 - **Empty (no reports yet):** marquee section replaced by an `EmptyState` "No reports yet — be the first" with a submit button; featured port hidden.
 - **Error / 0 relays:** stats show `—` with "relays unreachable"; the marquee hides; the rest of the page still renders.
@@ -194,7 +195,7 @@ Purpose: control identity, data sources, and filtering. Tabs persist in the URL
 Single column, `max-w-3xl`, `text-base` prose, sections enter with `blur-fade`.
 
 1. **What Portly is** — a tracker for community port progress; one paragraph, ending with the fact that reports link to source code only.
-2. **How it works** — the static diagram from the landing bento, plus a short explanation of signed reports, relays, and the archive.
+2. **How it works** — the same points as the landing cards, then "Under the hood": the relay diagram (your browser → relays → everyone else) and a short note on Nostr and relays.
 3. **Moderation** — curation lists, how to switch lists, how list publishers handle valid complaints.
 4. **Mirror it** (`id="mirror"`) — current CID or Arweave TX (`KeyText`), the gateway list (including the Arweave copy once its release announcement is found), and steps to pin it yourself.
 5. **FAQ** — `Accordion`: "Can Portly be taken down?", "Who decides what's shown?", "Why do I need a key?", "What if I lose my key?", "Can I delete a report?".

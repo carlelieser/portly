@@ -1,72 +1,13 @@
-import { Archive, Filter, PenLine, RadioTower } from "lucide-react";
+import { History, PenLine, ShieldCheck, Users } from "lucide-react";
 
 import { BentoCard, BentoGrid } from "@/components/ui/bento-grid";
-import { Switch } from "@/components/ui/switch";
 
-import { RelayDiagram } from "./RelayDiagram";
-
-const SAMPLE_EVENT = `{
-  "kind": 30078,
-  "tags": [
-    ["d", "portly:v1:sonic-mania:switch:mania-decomp"],
-    ["status", "playable"],
-    ["nonce", "73215", "16"]
-  ],
-  "content": "{\\"title\\":\\"Act 2 audio fixed\\"}",
-  "pubkey": "3bf0c63f…",
-  "sig": "908a15e4…"
-}`;
-
-function SampleEvent() {
-  return (
-    <pre className="absolute top-4 right-4 left-4 h-32 overflow-hidden rounded-lg border bg-muted/50 [mask-image:linear-gradient(to_bottom,white_60%,transparent)] p-4 font-mono text-xs leading-relaxed text-muted-foreground">
-      {SAMPLE_EVENT}
-    </pre>
-  );
-}
-
-const FILTER_ROWS = [
-  { label: "Trusted: speedrun-community", isOn: true },
-  { label: "Muted: known spammers", isOn: true },
-  { label: "Trusted: my friends", isOn: false },
-];
-
-function FilterMock() {
-  return (
-    <ul className="absolute top-4 right-6 left-6 space-y-2" aria-hidden="true">
-      {FILTER_ROWS.map((row) => (
-        <li
-          key={row.label}
-          className="flex items-center justify-between rounded-lg border bg-background px-3 py-1.5 text-sm"
-        >
-          {row.label}
-          <Switch checked={row.isOn} tabIndex={-1} />
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-const SNAPSHOTS = ["Dec 7", "Dec 6", "Dec 5"];
-
-function ArchiveMock() {
-  return (
-    <ul
-      className="absolute top-4 right-6 left-6 space-y-2 [mask-image:linear-gradient(to_bottom,white_50%,transparent)] font-mono text-xs text-muted-foreground"
-      aria-hidden="true"
-    >
-      {SNAPSHOTS.map((day) => (
-        <li
-          key={day}
-          className="flex justify-between rounded-lg border bg-background px-3 py-2"
-        >
-          <span>{day} snapshot</span>
-          <span>ar://…</span>
-        </li>
-      ))}
-    </ul>
-  );
-}
+import {
+  HistoryExample,
+  ReportExample,
+  SourceExample,
+  TrustExample,
+} from "./HowItWorksVisuals";
 
 export function HowItWorks() {
   return (
@@ -77,45 +18,40 @@ export function HowItWorks() {
       {/* Tall enough that the hover lift clears each card's background. */}
       <BentoGrid className="auto-rows-[22rem]">
         <BentoCard
-          name="Signed reports"
+          name="Anyone can report progress"
           className="md:col-span-2"
           Icon={PenLine}
-          description="Every report is signed by its author's key, so nobody can forge or quietly edit it."
-          href="#/about"
-          cta="Learn more"
-          background={<SampleEvent />}
+          description="Developers and players post a port's status, what changed, and a link to its source. No account needed."
+          href="#/submit"
+          cta="Submit a report"
+          background={<ReportExample />}
         />
         <BentoCard
-          name="Many relays"
+          name="See where it stands"
           className="md:col-span-1"
-          Icon={RadioTower}
-          description="Reports go to several independent relays at once. Losing one loses nothing."
-          href="#/about"
-          cta="Learn more"
-          background={
-            <RelayDiagram
-              isCompact
-              className="absolute top-4 right-0 left-0 h-28"
-            />
-          }
+          Icon={History}
+          description="The newest report sets each port's status, and its history shows how it got there."
+          href="#/reports"
+          cta="Browse ports"
+          background={<HistoryExample />}
         />
         <BentoCard
-          name="Permanent archive"
+          name="Source links only"
           className="md:col-span-1"
-          Icon={Archive}
-          description="A daily copy of every report is written to Arweave, where it stays."
+          Icon={ShieldCheck}
+          description="Reports link to a project's code on a known host, so you can check it yourself. Never to game files."
           href="#/about"
-          cta="Learn more"
-          background={<ArchiveMock />}
+          cta="Read more"
+          background={<SourceExample />}
         />
         <BentoCard
-          name="You choose the filter"
+          name="You decide whose reports count"
           className="md:col-span-2"
-          Icon={Filter}
-          description="Subscribe to curation lists you trust, or none at all. No one decides for everyone."
+          Icon={Users}
+          description="Trust people you know, mute ones you don't, or follow lists others publish. Nobody decides for everyone."
           href="#/settings?tab=curation"
           cta="Set up filtering"
-          background={<FilterMock />}
+          background={<TrustExample />}
         />
       </BentoGrid>
     </section>

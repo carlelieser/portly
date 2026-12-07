@@ -25,19 +25,30 @@ export function WhatItIs() {
 export function HowItWorksSection() {
   return (
     <ProseSection title="How it works">
+      <p>
+        <strong>Anyone can report progress.</strong> Developers and players post
+        a port's status, what changed, and a link to its source. There's no
+        account: your browser creates a key the first time you submit, and every
+        report you send is signed with it, so nobody can forge it or edit it
+        after the fact.
+      </p>
+      <p>
+        <strong>The newest report sets the status.</strong> Each port shows its
+        current status and the history of reports that led there, so you can see
+        what changed and when.
+      </p>
+      <p>
+        <strong>You decide whose reports count.</strong> Trusted authors'
+        reports set a port's status for you, and muted authors disappear.
+        Moderation, below, explains how.
+      </p>
+      <h3 className="pt-2 text-lg font-semibold">Under the hood</h3>
       <RelayDiagram className="my-6 h-60 rounded-xl border" />
       <p>
-        <strong>Signed reports.</strong> Each report is a Nostr event signed by
-        its author's key. Nobody else can forge it or edit it after the fact.
-      </p>
-      <p>
-        <strong>Many relays.</strong> Your browser sends each report to several
-        independent relays and reads from all of them. Any one can disappear
-        without losing data.
-      </p>
-      <p>
-        <strong>A permanent archive.</strong> A daily snapshot of every report
-        is written to Arweave, so history outlives any relay.
+        Reports are Nostr events. Your browser sends each one to several
+        independent relays and reads from all of them, so any relay can
+        disappear without losing data. There's no Portly server, and the app
+        itself is a static page anyone can host.
       </p>
     </ProseSection>
   );
