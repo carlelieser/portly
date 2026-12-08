@@ -37,9 +37,9 @@ export function formatSummary(summary: DeploySummary): string {
     "Gateways",
     ...gatewayLines(cid, arweaveTxId),
     "",
-    `ENS: set the contenthash of ${ensName} to`,
-    `  ${ensContenthash(cid)}`,
-    `  ${ensRecordsUrl(ensName)}`,
+    `ENS: set the contenthash of ${ensName} at ${ensRecordsUrl(ensName)}`,
+    `  ENS app (Content Hash): ipfs://${cid}`,
+    `  Resolver contract (raw): ${ensContenthash(cid)}`,
   ].join("\n");
 }
 
