@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { DiaTextReveal } from "@/components/ui/dia-text-reveal";
 import { DotPattern } from "@/components/ui/dot-pattern";
 import { RainbowButton } from "@/components/ui/rainbow-button";
+import { cn } from "@/lib/cn";
 
 const HERO_ACTION_CLASSES = "h-12 w-full rounded-full px-8 text-base";
 
@@ -42,13 +43,9 @@ export function Hero() {
         See which ports are playable, what's broken, and what changed, straight
         from the people building and playing them.
       </p>
-      {/* Equal columns keep both calls to action the same size. */}
+      {/* Equal columns keep both calls to action the same size. The primary
+          action sits on the right, and on top when the buttons stack. */}
       <div className="relative grid w-full gap-3 sm:w-auto sm:grid-cols-2">
-        <RainbowButton size="lg" className={HERO_ACTION_CLASSES} asChild>
-          <Link to="/reports">
-            Browse ports <ArrowRight aria-hidden="true" />
-          </Link>
-        </RainbowButton>
         <Button
           variant="secondary"
           size="lg"
@@ -57,6 +54,15 @@ export function Hero() {
         >
           <Link to="/submit">Submit a report</Link>
         </Button>
+        <RainbowButton
+          size="lg"
+          className={cn(HERO_ACTION_CLASSES, "order-first sm:order-none")}
+          asChild
+        >
+          <Link to="/reports">
+            Browse ports <ArrowRight aria-hidden="true" />
+          </Link>
+        </RainbowButton>
       </div>
     </section>
   );
