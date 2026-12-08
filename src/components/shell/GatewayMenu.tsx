@@ -6,14 +6,39 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import type { BuildLocation } from "@/features/build/build-location";
+import type { BuildLocation, Mirror } from "@/features/build/build-location";
 import { useMirrors } from "@/features/build/use-mirrors";
 import { copyToClipboard } from "@/lib/copy-to-clipboard";
 
-/** Lists this build's gateways; choosing one copies its full URL. */
+/**
+ * One gateway: the row opens it, and a copy button on the right (shown on
+ * hover, always on touch screens) copies its URL. The button sits beside
+ * the item, since a menu item can't contain another control.
+ */
+function GatewayItem({ mirror }: { mirror: Mirror }) {
+  return (
+    <div className="group/gateway relative">
+      <DropdownMenuItem asChild className="pr-10">
+        <a href={mirror.url} target="_blank" rel="noreferrer">
+          {mirror.label}
+        </a>
+      </DropdownMenuItem>
+      <Button
+        variant="ghost"
+        size="icon-xs"
+        aria-label={`Copy ${mirror.label} URL`}
+        className="absolute top-1/2 right-1 -translate-y-1/2 text-muted-foreground opacity-0 group-hover/gateway:opacity-100 focus-visible:opacity-100 [@media(hover:none)]:opacity-100"
+        onClick={() => void copyToClipboard(`${mirror.label} URL`, mirror.url)}
+      >
+        <Copy aria-hidden="true" />
+      </Button>
+    </div>
+  );
+}
+
+/** Lists this build's gateways to open, each with a copy-URL button. */
 export function GatewayMenu({ location }: { location: BuildLocation }) {
   const mirrors = useMirrors(location);
   return (
@@ -25,21 +50,10 @@ export function GatewayMenu({ location }: { location: BuildLocation }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-auto min-w-56">
         <DropdownMenuLabel className="text-xs text-muted-foreground">
-          Copy a gateway URL
+          Gateways
         </DropdownMenuLabel>
-        <DropdownMenuSeparator />
         {mirrors.map((mirror) => (
-          <DropdownMenuItem
-            key={mirror.url}
-            aria-label={`Copy ${mirror.label} URL`}
-            className="justify-between gap-6"
-            onSelect={() =>
-              void copyToClipboard(`${mirror.label} URL`, mirror.url)
-            }
-          >
-            {mirror.label}
-            <Copy className="text-muted-foreground" aria-hidden="true" />
-          </DropdownMenuItem>
+          <GatewayItem key={mirror.url} mirror={mirror} />
         ))}
       </DropdownMenuContent>
     </DropdownMenu>
