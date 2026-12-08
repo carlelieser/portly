@@ -271,3 +271,13 @@
 :root.smooth-cursor * {
   cursor: none !important;
 }
+
+/* DotPattern glow: each group of dots fades between dim and lit. */
+@keyframes dot-glow {
+  from {
+    opacity: 0.4;
+  }
+  to {
+    opacity: 1;
+  }
+}
