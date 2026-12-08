@@ -23,7 +23,8 @@ describe("formatSummary", () => {
     expect(text).toContain(`https://${CID}.ipfs.dweb.link`);
     expect(text).toContain(`https://arweave.net/${TX}`);
     expect(text.match(/portlyapp\.eth\.limo/g)).toHaveLength(1);
-    expect(text).toContain("0xe30101701220");
+    expect(text).toContain(`ENS app (Content Hash): ipfs://${CID}`);
+    expect(text).toContain("Resolver contract (raw): 0xe30101701220");
     expect(text).toContain("https://app.ens.domains/portlyapp.eth?tab=records");
   });
 
