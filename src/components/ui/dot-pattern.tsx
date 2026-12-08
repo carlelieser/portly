@@ -1,111 +1,88 @@
-import React, { useEffect, useId, useRef, useState } from "react";
-import { motion } from "motion/react";
+import type { CSSProperties, RefObject, SVGProps } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { cn } from "@/lib/cn";
 
 /**
- *  DotPattern Component Props
- *
- * @param {number} [width=16] - The horizontal spacing between dots
- * @param {number} [height=16] - The vertical spacing between dots
- * @param {number} [x=0] - The x-offset of the entire pattern
- * @param {number} [y=0] - The y-offset of the entire pattern
- * @param {number} [cx=1] - The x-offset of individual dots
- * @param {number} [cy=1] - The y-offset of individual dots
- * @param {number} [cr=1] - The radius of each dot
- * @param {string} [className] - Additional CSS classes to apply to the SVG container
- * @param {boolean} [glow=false] - Whether dots should have a glowing animation effect
+ * Glowing dots twinkle in this many groups. Animating a handful of groups
+ * keeps the compositor to a few layers; one animation per dot created
+ * thousands and made the page lag.
  */
-interface DotPatternProps extends React.SVGProps<SVGSVGElement> {
+export const DOT_GLOW_GROUPS = 6;
+
+interface DotPatternProps extends SVGProps<SVGSVGElement> {
+  /** Horizontal spacing between dots. */
   width?: number;
+  /** Vertical spacing between dots. */
   height?: number;
   x?: number;
   y?: number;
   cx?: number;
   cy?: number;
+  /** Dot radius. */
   cr?: number;
   className?: string;
+  /** Twinkle the dots. Colour follows the text colour. */
   glow?: boolean;
-  [key: string]: unknown;
 }
 
-function Dot({
-  cx,
-  cy,
-  r,
-  glow,
-  gradientId,
-}: {
+interface Dot {
+  x: number;
+  y: number;
+}
+
+function useBoxSize(ref: RefObject<SVGSVGElement | null>) {
+  const [size, setSize] = useState({ width: 0, height: 0 });
+  useEffect(() => {
+    const update = () => {
+      if (!ref.current) return;
+      const { width, height } = ref.current.getBoundingClientRect();
+      setSize({ width, height });
+    };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [ref]);
+  return size;
+}
+
+interface GridSpec extends Dot {
+  width: number;
+  height: number;
   cx: number;
   cy: number;
-  r: number;
-  glow: boolean;
-  gradientId: string;
-}) {
-  const [timing] = useState(() => ({
-    delay: Math.random() * 5,
-    duration: Math.random() * 3 + 2,
-  }));
-
-  return (
-    <motion.circle
-      cx={cx}
-      cy={cy}
-      r={r}
-      fill={glow ? `url(#${gradientId})` : "currentColor"}
-      initial={glow ? { opacity: 0.4, scale: 1 } : {}}
-      animate={
-        glow
-          ? {
-              opacity: [0.4, 1, 0.4],
-              scale: [1, 1.5, 1],
-            }
-          : {}
-      }
-      transition={
-        glow
-          ? {
-              duration: timing.duration,
-              repeat: Infinity,
-              repeatType: "reverse",
-              delay: timing.delay,
-              ease: "easeInOut",
-            }
-          : {}
-      }
-    />
-  );
 }
 
-/**
- * DotPattern Component
- *
- * A React component that creates an animated or static dot pattern background using SVG.
- * The pattern automatically adjusts to fill its container and can optionally display glowing dots.
- *
- * @component
- *
- * @see DotPatternProps for the props interface.
- *
- * @example
- * // Basic usage
- * <DotPattern />
- *
- * // With glowing effect and custom spacing
- * <DotPattern
- *   width={20}
- *   height={20}
- *   glow={true}
- *   className="opacity-50"
- * />
- *
- * @notes
- * - The component is client-side only ("use client")
- * - Automatically responds to container size changes
- * - When glow is enabled, dots will animate with random delays and durations
- * - Uses Motion for animations
- * - Dots color can be controlled via the text color utility classes
- */
+function gridDots(
+  box: { width: number; height: number },
+  { width, height, x, y, cx, cy }: GridSpec,
+): Dot[] {
+  const cols = Math.ceil(box.width / width);
+  const rows = Math.ceil(box.height / height);
+  return Array.from({ length: cols * rows }, (_, i) => ({
+    x: (i % cols) * width + cx + x,
+    y: Math.floor(i / cols) * height + cy + y,
+  }));
+}
+
+/** Spreads neighbouring dots across groups so the twinkle looks random. */
+function glowGroupOf(index: number): number {
+  return (Math.imul(index + 1, 2654435761) >>> 0) % DOT_GLOW_GROUPS;
+}
+
+function glowStyle(group: number): CSSProperties {
+  const duration = 2 + ((group * 7) % 5) * 0.6;
+  const delay = -((group * 1.3) % duration);
+  return {
+    animation: `dot-glow ${duration}s ease-in-out ${delay}s infinite alternate`,
+  };
+}
+
+function Dots({ dots, r, fill }: { dots: Dot[]; r: number; fill: string }) {
+  return dots.map((dot) => (
+    <circle key={`${dot.x}-${dot.y}`} cx={dot.x} cy={dot.y} r={r} fill={fill} />
+  ));
+}
 
 export function DotPattern({
   width = 16,
@@ -120,41 +97,22 @@ export function DotPattern({
   ...props
 }: DotPatternProps) {
   const id = useId();
-  const containerRef = useRef<SVGSVGElement>(null);
-  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
-
-  useEffect(() => {
-    const updateDimensions = () => {
-      if (containerRef.current) {
-        const { width, height } = containerRef.current.getBoundingClientRect();
-        setDimensions({ width, height });
-      }
-    };
-
-    updateDimensions();
-    window.addEventListener("resize", updateDimensions);
-    return () => window.removeEventListener("resize", updateDimensions);
-  }, []);
-
-  const dots = Array.from(
-    {
-      length:
-        Math.ceil(dimensions.width / width) *
-        Math.ceil(dimensions.height / height),
-    },
-    (_, i) => {
-      const col = i % Math.ceil(dimensions.width / width);
-      const row = Math.floor(i / Math.ceil(dimensions.width / width));
-      return {
-        x: col * width + cx + x,
-        y: row * height + cy + y,
-      };
-    },
+  const ref = useRef<SVGSVGElement>(null);
+  const box = useBoxSize(ref);
+  const dots = useMemo(
+    () => gridDots(box, { width, height, x, y, cx, cy }),
+    [box, width, height, x, y, cx, cy],
   );
+  const groups = useMemo(() => {
+    if (!glow) return [];
+    const buckets: Dot[][] = Array.from({ length: DOT_GLOW_GROUPS }, () => []);
+    dots.forEach((dot, i) => buckets[glowGroupOf(i)].push(dot));
+    return buckets;
+  }, [dots, glow]);
 
   return (
     <svg
-      ref={containerRef}
+      ref={ref}
       aria-hidden="true"
       className={cn(
         "pointer-events-none absolute inset-0 h-full w-full text-neutral-400/80",
@@ -168,16 +126,15 @@ export function DotPattern({
           <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
         </radialGradient>
       </defs>
-      {dots.map((dot) => (
-        <Dot
-          key={`${dot.x}-${dot.y}`}
-          cx={dot.x}
-          cy={dot.y}
-          r={cr}
-          glow={glow}
-          gradientId={`${id}-gradient`}
-        />
-      ))}
+      {glow ? (
+        groups.map((group, i) => (
+          <g key={i} data-glow-group={i} style={glowStyle(i)}>
+            <Dots dots={group} r={cr * 1.5} fill={`url(#${id}-gradient)`} />
+          </g>
+        ))
+      ) : (
+        <Dots dots={dots} r={cr} fill="currentColor" />
+      )}
     </svg>
   );
 }
