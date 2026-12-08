@@ -1,7 +1,8 @@
-import { Check, ChevronsUpDown } from "lucide-react";
+import { Check, ChevronsUpDown, Gamepad2 } from "lucide-react";
 import { useState } from "react";
 import { Controller, useFormContext } from "react-hook-form";
 
+import { EmptyState } from "@/components/EmptyState";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -37,19 +38,34 @@ function GameList({ value, games, onChange, onPick }: GameListProps) {
         placeholder="Search or type a game"
       />
       <CommandList>
-        <CommandEmpty>
-          {value.trim() ? `New game: “${value.trim()}”` : "No games yet."}
+        <CommandEmpty className={cn(!value.trim() && "p-2")}>
+          {value.trim() ? (
+            `New game: “${value.trim()}”`
+          ) : (
+            <EmptyState
+              Icon={Gamepad2}
+              title="No games tracked yet"
+              hint="Type a game's name to add the first one."
+              isCompact
+            />
+          )}
         </CommandEmpty>
-        <CommandGroup heading="Already tracked">
-          {games.map((game) => (
-            <CommandItem key={game} value={game} onSelect={() => onPick(game)}>
-              <Check
-                className={cn(game === value ? "opacity-100" : "opacity-0")}
-              />
-              {game}
-            </CommandItem>
-          ))}
-        </CommandGroup>
+        {games.length > 0 ? (
+          <CommandGroup heading="Already tracked">
+            {games.map((game) => (
+              <CommandItem
+                key={game}
+                value={game}
+                onSelect={() => onPick(game)}
+              >
+                <Check
+                  className={cn(game === value ? "opacity-100" : "opacity-0")}
+                />
+                {game}
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        ) : null}
       </CommandList>
     </Command>
   );
